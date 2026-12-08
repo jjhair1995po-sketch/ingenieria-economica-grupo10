@@ -19,11 +19,6 @@ Página web con conceptos, fórmulas y ejercicios de Ingeniería Económica. En 
 
 Interés simple · Descuento simple · Interés compuesto · Tasas equivalentes · Ecuaciones de valor · Anualidades · Gradientes · Amortización, VAN, TIR y CAUE
 
-## Cómo verla
-
-- **En línea:** activa GitHub Pages (Settings → Pages → rama `main`, carpeta `/root`) y abre `https://USUARIO.github.io/NOMBRE-DEL-REPO/`.
-- **En la computadora:** descarga `index.html` y ábrelo con el navegador.
-
 ## Fuentes
 
 Blank, L. y Tarquin, A. (2020). *Ingeniería económica* (8.ª ed.). McGraw-Hill. · Ayres, F. *Matemáticas financieras*. McGraw-Hill. · Villalobos, J. L. *Matemáticas financieras*. Pearson. · Material de clase de Ing. María del Pilar Avilés Vera, Universidad Agraria del Ecuador.

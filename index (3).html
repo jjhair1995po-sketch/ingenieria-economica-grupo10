@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Ingeniería Económica – Guía interactiva</title>
+    <link rel="icon" href="logo-uae.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+    <style>
+        :root{--bg:#f6f7f2;--surf:#fff;--ink:#132019;--mut:#56665c;--g:#0b6b31;--g2:#e4f1e7;--gd:#06361a;--y:#f2b705;--line:#dbe1d8;--sh:0 1px 2px rgba(10,40,20,.06),0 8px 24px rgba(10,40,20,.07);--side:288px;--mono:"JetBrains Mono",ui-monospace,monospace;color-scheme:light}
+        @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1510;--surf:#131f18;--ink:#edf3ec;--mut:#9fb1a4;--g:#6fd394;--g2:#183022;--line:#26392d;--sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);color-scheme:dark}}
+        :root[data-theme="dark"]{--bg:#0c1510;--surf:#131f18;--ink:#edf3ec;--mut:#9fb1a4;--g:#6fd394;--g2:#183022;--line:#26392d;--sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);color-scheme:dark}
+        html{scroll-padding-top:72px;scroll-behavior:smooth}
+        *,*::before,*::after{box-sizing:border-box}
+        body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "Bricolage Grotesque",system-ui,sans-serif}
+
+        /* ---------- Panel lateral ---------- */
+        .side{position:fixed;inset:0 auto 0 0;width:var(--side);z-index:30;display:flex;flex-direction:column;background:linear-gradient(180deg,#06361a 0%,#0a4a25 60%,#0b5d2a 100%);color:#e9f5ec;transition:transform .35s cubic-bezier(.2,.8,.2,1);box-shadow:4px 0 24px rgba(0,0,0,.18)}
+        .side::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:24px 24px}
+        .brand{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.12);text-decoration:none;color:inherit}
+        .brand img{width:54px;height:54px;border-radius:50%;background:#fff;padding:3px;flex:none;box-shadow:0 0 0 3px var(--y)}
+        .brand b{display:block;font-size:15px;line-height:1.2;font-weight:700}
+        .brand small{display:block;font-size:12px;color:#b5d4bf;margin-top:3px}
+        .menu{position:relative;z-index:1;flex:1;overflow-y:auto;padding:14px 12px}
+        .menu .lbl{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#8fbf9f;padding:6px 10px 10px}
+        .menu a{display:flex;align-items:center;gap:12px;padding:9px 10px;margin:2px 0;border-radius:10px;color:#dcecdf;text-decoration:none;font-size:15px;transition:background .2s,color .2s}
+        .menu a span{font:600 11px/1 var(--mono);width:28px;height:24px;display:grid;place-items:center;border-radius:6px;background:rgba(255,255,255,.08);color:#b5d4bf;flex:none}
+        .menu a:hover{background:rgba(255,255,255,.08)}
+        .menu a:focus-visible{outline:2px solid var(--y);outline-offset:-2px}
+        .menu a.on{background:var(--y);color:#132019;font-weight:600}
+        .menu a.on span{background:rgba(0,0,0,.12);color:#132019}
+        .side-foot{position:relative;z-index:1;padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,.12);font-size:12.5px;color:#b5d4bf}
+        .side-foot b{color:var(--y)}
+        .prog{height:4px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:10px;overflow:hidden}
+        .prog i{display:block;height:100%;width:0;background:var(--y);transition:width .15s}
+        .scrim{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s}
+        .content{margin-left:var(--side);transition:margin .35s cubic-bezier(.2,.8,.2,1);min-height:100vh}
+        html.closed .side{transform:translateX(-100%)}
+        html.closed .content{margin-left:0}
+        @media(max-width:960px){
+            .content{margin-left:0}
+            html:not(.open) .side{transform:translateX(-100%)}
+            html.open .scrim{opacity:1;pointer-events:auto}
+        }
+
+        /* ---------- Barra superior ---------- */
+        .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 18px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+        .ib{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surf);color:var(--ink);cursor:pointer;flex:none}
+        .ib:hover{border-color:var(--g)}
+        .ib:focus-visible{outline:2px solid var(--y)}
+        .ib svg{width:20px;height:20px}
+        .crumb{font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+        .crumb b{color:var(--ink)}
+        .chip{font:600 12px/1 var(--mono);padding:7px 10px;border-radius:99px;background:var(--g2);color:var(--g);white-space:nowrap}
+        @media(max-width:560px){.top .chip{display:none}}
+
+        /* ---------- Portada ---------- */
+        .hero{position:relative;overflow:hidden;color:#fff;background:radial-gradient(1200px 500px at 85% -10%,rgba(242,183,5,.28),transparent 60%),linear-gradient(135deg,#06361a 0%,#0b5d2a 55%,#11753a 100%)}
+        .hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(180deg,#000 30%,transparent)}
+        .hero .curve{position:absolute;right:-40px;bottom:0;width:min(680px,70%);opacity:.9;pointer-events:none}
+        .hero .curve path{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 2.4s .3s cubic-bezier(.4,0,.2,1) forwards}
+        @keyframes draw{to{stroke-dashoffset:0}}
+        .hero-in{position:relative;max-width:980px;margin:0 auto;padding:56px 28px 48px}
+        .uni{display:flex;align-items:center;gap:16px;margin-bottom:34px}
+        .uni img{width:84px;height:84px;border-radius:50%;background:#fff;padding:4px;box-shadow:0 0 0 4px var(--y),0 10px 30px rgba(0,0,0,.3)}
+        .uni b{display:block;font-size:18px;letter-spacing:.02em}
+        .uni small{display:block;color:#bfe0c9;font-size:14px}
+        .kick{font:600 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--y);margin:0 0 14px}
+        h1{font-size:clamp(2.4rem,6.4vw,4.4rem);line-height:1;margin:0 0 18px;font-weight:800;letter-spacing:-.03em}
+        h1 em{font-style:normal;color:var(--y)}
+        .lead{font-size:1.15rem;color:#d4eadb;max-width:560px}
+        .stats{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 30px}
+        .stats div{padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:13px;color:#cfe6d6}
+        .stats b{display:block;font:600 20px/1.2 var(--mono);color:#fff}
+        .team{background:rgba(255,255,255,.96);color:#132019;border-radius:16px;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.25);max-width:720px}
+        .team h2{font-size:1.05rem;margin:0 0 14px;display:flex;align-items:center;gap:10px;letter-spacing:0}
+        .team h2 span{font:700 13px/1 var(--mono);background:var(--y);color:#132019;padding:6px 10px;border-radius:8px}
+        .team ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+        .team li{display:flex;align-items:center;gap:10px;font-size:14.5px;line-height:1.25}
+        .team li i{font:600 12px/1 var(--mono);font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#0b5d2a;color:#fff;flex:none}
+
+        /* ---------- Contenido ---------- */
+        .wrap{max-width:920px;margin:0 auto;padding:0 28px}
+        .px{height:64vh;display:flex;align-items:center;justify-content:center;overflow:visible}
+        .px figure{margin:0;width:min(520px,76vw)}
+        .px img{display:block;width:100%;border-radius:16px;will-change:transform,opacity;box-shadow:var(--sh)}
+        .px figcaption{margin-top:14px;text-align:center;color:var(--mut);font-size:15px}
+        main{counter-reset:sec}
+        section.t{padding:64px 0 40px;counter-increment:sec}
+        section.t>h2::before{content:counter(sec,decimal-leading-zero);display:inline-block;font:600 13px/1 var(--mono);color:var(--g);background:var(--g2);padding:7px 10px;border-radius:8px;margin-right:12px;vertical-align:middle;transform:translateY(-4px)}
+        h2{font-size:clamp(1.8rem,4.2vw,2.5rem);margin:0 0 14px;letter-spacing:-.02em;line-height:1.15}
+        h3{margin:28px 0 8px;font-size:1.15rem}
+        p{margin:0 0 12px;max-width:70ch}
+        ul{padding-left:20px;max-width:70ch}
+        li::marker{color:var(--g)}
+        .fm{position:relative;background:var(--surf);border:1px solid var(--line);border-left:5px solid var(--y);padding:16px 20px 16px;margin:18px 0;font:italic 400 1.12rem/1.9 "Source Serif 4",Georgia,serif;border-radius:12px;overflow-x:auto;box-shadow:var(--sh)}
+        .fm::before{content:"FÓRMULAS";display:block;font:600 10.5px/1 var(--mono);letter-spacing:.14em;color:var(--mut);font-style:normal;margin-bottom:8px}
+
+        /* ---------- Ejercicios ---------- */
+        .ex{position:relative;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:22px 22px 20px;margin:20px 0;box-shadow:var(--sh);transition:border-color .2s,transform .2s}
+        .ex:hover{border-color:color-mix(in srgb,var(--g) 45%,var(--line))}
+        .ex-h{display:flex;align-items:flex-start;gap:12px;margin-bottom:8px}
+        .ex-n{font:600 12px/1 var(--mono);color:#132019;background:var(--y);padding:7px 9px;border-radius:8px;flex:none;margin-top:1px}
+        .ex h4{margin:0;font-size:1.08rem;flex:1;line-height:1.35}
+        .rst{font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer;flex:none}
+        .rst:hover{color:var(--g);border-color:var(--g)}
+        .rst:focus-visible{outline:2px solid var(--y)}
+        .rst svg{width:14px;height:14px}
+        .ex .st{color:var(--ink);font-size:15.5px;line-height:2.2;margin-bottom:12px}
+        .ex .st input.inl{display:inline-block;width:auto;min-width:3ch;padding:2px 6px;margin:0 2px;font:600 14.5px/1.3 var(--mono);color:var(--g);background:var(--g2);border:1.5px dashed var(--g);border-radius:7px;text-align:center;vertical-align:baseline;transition:background .15s}
+        .ex .st input.inl:hover{border-style:solid}
+        .ex .st input.inl:focus{border-style:solid;background:var(--surf);outline:2px solid var(--y);outline-offset:1px}
+        .ex .st input.inl::-webkit-inner-spin-button,.ex .st input.inl::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+        .ex .st input.inl{-moz-appearance:textfield;appearance:textfield}
+        .hint{font-size:12.5px;color:var(--mut);margin:-4px 0 12px;display:flex;align-items:center;gap:6px}
+        .hint::before{content:"";width:10px;height:10px;border:1.5px dashed var(--g);border-radius:3px;background:var(--g2)}
+        .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+        label{display:flex;flex-direction:column;font-size:12.5px;color:var(--mut);gap:4px}
+        input,select{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+        .grid input{font-family:var(--mono)}
+        input:focus-visible,select:focus-visible{outline:2px solid var(--y)}
+        .out{margin-top:16px;padding:14px 16px;background:var(--g2);border-radius:12px;font-size:15.5px;overflow-x:auto;border:1px solid color-mix(in srgb,var(--g) 20%,transparent)}
+        .out b{color:var(--g);font-family:var(--mono);font-weight:600}
+        .out div+div{margin-top:4px}
+        .out table td{padding:4px 6px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:13.5px}
+        .out table tr:first-child td{font-family:inherit;font-weight:600;color:var(--mut)}
+        :root{--up:var(--g);--dn:#c2410c}
+        @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--dn:#fb923c}}
+        :root[data-theme="dark"]{--dn:#fb923c}
+        .fig{margin:14px 0 0;padding:10px 8px 4px;border:1px solid var(--line);border-radius:12px;background:var(--surf)}
+        .fig::before{content:"GRÁFICO";display:block;font:600 10.5px/1 var(--mono);letter-spacing:.14em;color:var(--mut);margin:2px 6px 4px}
+        .tl{display:block;width:100%;height:auto;color:var(--ink)}
+        @media(max-width:620px){.fig{overflow-x:auto}.fig .tl{min-width:560px}}
+        .tl+.tl{margin-top:6px;border-top:1px dashed var(--line)}
+        .tl text{font-family:var(--mono);font-size:11px;fill:currentColor;paint-order:stroke;stroke:var(--surf);stroke-width:4px;stroke-linejoin:round}
+        .tl .ax{stroke:currentColor;stroke-width:1.6}
+        .tl .gr{stroke:var(--line);stroke-width:1}
+        .tl .ff{stroke:#d92d20;stroke-width:2;stroke-dasharray:5 4}
+        .tl .ffl{fill:#d92d20;font-weight:700;font-size:12px}
+        .tl .arc{fill:none;stroke:var(--mut);stroke-width:1.3}
+        .tl .tk,.tl .arcl{fill:var(--mut)}
+        .tl .arcl{font-size:10px}
+        .tl .fv{font-weight:600;font-size:11.5px}
+        .tl .fv.up{fill:var(--up)}
+        .tl .fv.dn{fill:var(--dn)}
+        .tl .bv{font-size:9.5px}
+        .tl .bvi{fill:#fff;stroke:none}
+        .tl .lg{font-size:11.5px}
+        .concept{display:block;width:100%;max-width:640px;height:auto;margin:14px 0;color:var(--ink)}
+        footer{padding:40px 0 70px;border-top:1px solid var(--line);color:var(--mut);font-size:15px}
+        @media(max-width:560px){.wrap,.hero-in{padding-left:18px;padding-right:18px}.ex{padding:18px 16px}.rst b{display:none}}
+        @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.side,.content{transition:none}.hero .curve path{animation:none;stroke-dashoffset:0}}
+    </style>
+</head>
+<body>
+<aside class="side" id="side" aria-label="Temas">
+    <a class="brand" href="#inicio"><img src="logo-uae.png" alt="Logo de la Universidad Agraria del Ecuador"><span><b>Ingeniería Económica</b><small>Universidad Agraria del Ecuador</small></span></a>
+    <nav class="menu">
+        <div class="lbl">Contenido</div>
+        <a href="#intro"><span>01</span>Introducción</a>
+        <a href="#simple"><span>02</span>Interés simple</a>
+        <a href="#descuento"><span>03</span>Descuento simple</a>
+        <a href="#compuesto"><span>04</span>Interés compuesto</a>
+        <a href="#tasas"><span>05</span>Tasas equivalentes</a>
+        <a href="#valor"><span>06</span>Ecuaciones de valor</a>
+        <a href="#anualidades"><span>07</span>Anualidades</a>
+        <a href="#gradientes"><span>08</span>Gradientes</a>
+        <a href="#amortizacion"><span>09</span>Amortización y TIR</a>
+        <a href="#fuentes"><span>☰</span>Fuentes</a>
+    </nav>
+    <div class="side-foot"><b>Grupo # 10</b> · Computación en línea<div class="prog" aria-hidden="true"><i id="prog"></i></div></div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<div class="content">
+<div class="top">
+    <button class="ib" id="tog" aria-label="Mostrar u ocultar el menú" aria-controls="side" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+    <div class="crumb" id="crumb"><b>Inicio</b></div>
+    <span class="chip">Grupo # 10</span>
+    <button class="ib" id="theme" aria-label="Cambiar modo claro u oscuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div>
+
+<header class="hero" id="inicio">
+    <svg class="curve" viewBox="0 0 680 320" aria-hidden="true"><path d="M0 300 C120 296 200 286 290 262 S450 190 520 130 S630 30 680 8" fill="none" stroke="#f2b705" stroke-width="4" stroke-linecap="round"/><path d="M0 300 L680 170" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="6 8"/></svg>
+    <div class="hero-in">
+        <div class="uni"><img src="logo-uae.png" alt="Logo de la Universidad Agraria del Ecuador"><span><b>Universidad Agraria del Ecuador</b><small>Carrera de Computación en línea · Ciclo II 2026–2027</small></span></div>
+        <p class="kick">Guía interactiva · Grupo # 10</p>
+        <h1>Ingeniería <em>Económica</em></h1>
+        <p class="lead">Conceptos, fórmulas y ejercicios de la asignatura. Los datos de cada ejercicio están resaltados dentro del enunciado: cámbialos y el resultado se recalcula al instante.</p>
+        <div class="stats"><div><b>9</b>temas</div><div><b id="nex">—</b>ejercicios interactivos</div><div><b>6</b>integrantes</div></div>
+        <div class="team">
+            <h2><span>Grupo # 10</span>Integrantes</h2>
+            <ol>
+                <li><i>IR</i>Ibarra Rivera Felipe Santiago</li>
+                <li><i>PV</i>Parrales Veliz Frank Jeremy</li>
+                <li><i>PO</i>Pincay Ordoñez Jonathan Jhair</li>
+                <li><i>TP</i>Tigua Peralta Ariana Domenica</li>
+                <li><i>VC</i>Vergara Cox Verónica Vannessa</li>
+                <li><i>VL</i>Villacis Loor Jonathan Dalember</li>
+            </ol>
+        </div>
+    </div>
+</header>
+<div class="px"><figure><img class="pimg" alt="Imagen de ejemplo: valor del dinero en el tiempo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500'><rect width='800' height='500' fill='%230b5d2a'/><circle cx='400' cy='250' r='110' fill='%23f2b705'/><text x='400' y='275' font-size='90' text-anchor='middle' fill='%230b5d2a' font-family='Georgia'>$</text></svg>"><figcaption>El valor del dinero cambia con el tiempo</figcaption></figure></div>
+
+<main class="wrap">
+
+    <section class="t" id="intro">
+        <h2>¿Qué es la Ingeniería Económica?</h2>
+        <p>Permite comparar alternativas de inversión y proyectos considerando el valor del dinero en el tiempo, los costos, los beneficios y el rendimiento esperado. Las decisiones se apoyan en tres elementos: flujos de efectivo, tiempo y tasas de interés.</p>
+        <h3>Relación con Ingeniería en Sistemas</h3>
+        <p>Antes de desarrollar un sistema, contratar un servicio en la nube o automatizar un proceso se comparan:</p>
+        <ul><li>Costo inicial: desarrollo, equipos, licencias e implementación.</li><li>Costos de operación: nube, mantenimiento, soporte y personal.</li><li>Beneficios: ahorro de tiempo, menos errores, más ingresos.</li><li>Momento de los flujos: cuándo se paga y cuándo se recibe.</li><li>Riesgos: obsolescencia, seguridad y dependencia de proveedores.</li></ul>
+        <h3>Conceptos básicos</h3>
+        <ul><li><b>Capital (C o P):</b> dinero inicial invertido o prestado.</li><li><b>Valor presente (VP):</b> equivalente hoy de una cantidad futura.</li><li><b>Monto (M o F):</b> capital más interés al final del plazo.</li><li><b>Interés (I):</b> I = M − C. Depende del capital, la tasa, el tiempo y el riesgo.</li><li><b>Tasa (i):</b> precio del dinero por periodo; 12 % anual = 0,12 por año.</li></ul>
+        <h3>El valor del dinero depende del tiempo</h3>
+        <p>Una misma cantidad cambia de valor cuando cambia la fecha en que se recibe o se paga.</p>
+        <svg class="concept" viewBox="0 0 640 170" role="img" aria-label="Del capital de hoy (P o VP) al monto futuro (F o M) con una tasa i durante un tiempo n">
+            <rect x="10" y="40" width="170" height="90" rx="14" fill="var(--g2)" stroke="var(--g)" stroke-width="1.5"/>
+            <text x="95" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="var(--g)">HOY</text>
+            <text x="95" y="92" text-anchor="middle" font-size="13" fill="currentColor">Capital disponible</text>
+            <text x="95" y="116" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">P o VP</text>
+            <rect x="460" y="40" width="170" height="90" rx="14" fill="var(--g2)" stroke="#f2b705" stroke-width="1.5"/>
+            <text x="545" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#b98900">FUTURO</text>
+            <text x="545" y="92" text-anchor="middle" font-size="13" fill="currentColor">Monto por recibir o pagar</text>
+            <text x="545" y="116" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">F o M</text>
+            <line x1="192" y1="74" x2="440" y2="74" stroke="var(--g)" stroke-width="2.5"/><polygon points="440,68 452,74 440,80" fill="var(--g)"/>
+            <text x="320" y="64" text-anchor="middle" font-size="12.5" fill="currentColor">capitalizar: × (1 + i)ⁿ</text>
+            <line x1="452" y1="100" x2="204" y2="100" stroke="#c2410c" stroke-width="2.5"/><polygon points="204,94 192,100 204,106" fill="#c2410c"/>
+            <text x="320" y="122" text-anchor="middle" font-size="12.5" fill="currentColor">descontar: ÷ (1 + i)ⁿ</text>
+            <text x="320" y="158" text-anchor="middle" font-size="12" fill="var(--mut)">tasa i · tiempo n</text>
+        </svg>
+        <p>La ingeniería económica compara alternativas en una fecha común para decidir con criterios equivalentes.</p>
+        <p>Regla de oro: la tasa y el tiempo deben estar en la misma unidad.</p>
+    </section>
+
+    <section class="t" id="simple">
+        <h2>Interés simple</h2>
+        <p>El interés se calcula siempre sobre el capital inicial; los intereses de periodos anteriores no se suman a la base.</p>
+        <div class="fm">I = C · i · n &nbsp;&nbsp; M = C + I = C(1 + i·n)<br>C = I / (i·n) &nbsp;&nbsp; i = I / (C·n) &nbsp;&nbsp; n = I / (C·i)</div>
+        <p>Conversión de tiempo: si la tasa es anual y el plazo son 7 meses, n = 7/12. En el año comercial, 1 año = 360 días y 1 mes = 30 días.</p>
+        <div data-ex="simpleM,practica,simple,tasa,tiempo,capital,deposito,ayres"></div>
+    </section>
+
+    <section class="t" id="descuento">
+        <h2>Descuento simple y valor presente</h2>
+        <p>El valor presente de una deuda, antes de su vencimiento, se obtiene dividiendo el monto entre (1 + i·n). El descuento es el costo de recibir antes el dinero prometido por un documento.</p>
+        <div class="fm">Descuento racional: C = M / (1 + i·n) &nbsp; D = M − C<br>Descuento comercial (anticipado): D = F·d·n &nbsp; P = F(1 − d·n)<br>Tasa real equivalente: i = d / (1 − n·d)</div>
+        <p>El cobro de intereses por anticipado, como el del chulquero, está prohibido por ley; la tasa real siempre supera a la tasa de descuento.</p>
+        <div data-ex="vps,racional,montos,anticipado,amsimple"></div>
+    </section>
+
+    <div class="px"><figure><img class="pimg" alt="Imagen de ejemplo: capitalización del interés" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500'><rect width='800' height='500' fill='%23f2b705'/><rect x='170' y='290' width='90' height='120' fill='%230b5d2a'/><rect x='300' y='230' width='90' height='180' fill='%230b5d2a'/><rect x='430' y='160' width='90' height='250' fill='%230b5d2a'/><rect x='560' y='80' width='90' height='330' fill='%230b5d2a'/></svg>"><figcaption>Con interés compuesto, la diferencia crece con el tiempo</figcaption></figure></div>
+
+    <section class="t" id="compuesto">
+        <h2>Interés compuesto</h2>
+        <p>Los intereses se suman al capital, de modo que cada periodo genera interés sobre el nuevo monto capitalizado. Con $1.000 al 10 % anual por 3 años: simple da $1.300 y compuesto $1.331.</p>
+        <div class="fm">M = C(1 + i/p)<sup>np</sup> &nbsp;&nbsp; C = M / (1 + i/p)<sup>np</sup> &nbsp;&nbsp; I = M − C</div>
+        <p>i es la tasa anual capitalizable p veces por año (mensual p=12, bimestral p=6, trimestral p=4, semestral p=2, quincenal p=24, semanal p=52); n es el plazo en años.</p>
+        <div data-ex="scvc,comp,comp2,compc,compc5,comp6,c7,c8,comp9,c10,contado,c12,c13,c14,c15"></div>
+    </section>
+
+    <section class="t" id="tasas">
+        <h2>Tasas nominal, efectiva y equivalente</h2>
+        <p>La tasa nominal es una tasa de referencia que no se aplica directamente al capital. La efectiva es la que realmente actúa sobre el capital. Dos tasas son equivalentes si, con distintos periodos de capitalización, producen el mismo interés en el mismo plazo.</p>
+        <div class="fm">(1 + j₁/p₁)<sup>p₁</sup> = (1 + j₂/p₂)<sup>p₂</sup><br>Efectiva anual: ie = (1 + j/p)<sup>p</sup> − 1</div>
+        <div data-ex="equiv,comparar"></div>
+    </section>
+
+    <section class="t" id="valor">
+        <h2>Ecuaciones de valor equivalente</h2>
+        <p>Dos conjuntos de pagos son equivalentes si tienen el mismo valor en una fecha focal, con la misma tasa. Procedimiento: dibujar la línea de tiempo, elegir la fecha focal, convertir la tasa a la periodicidad de los flujos, trasladar cada flujo (capitalizar o descontar), igualar y despejar.</p>
+        <div class="fm">Al futuro: VF = VP(1 + i)<sup>n</sup> &nbsp;&nbsp; Al presente: VP = VF / (1 + i)<sup>n</sup></div>
+        <p>Errores frecuentes: mezclar tasa anual con periodos mensuales, sumar importes de fechas distintas, usar un exponente incorrecto y redondear demasiado pronto.</p>
+        <svg viewBox="0 0 600 90" role="img" aria-label="Línea de tiempo: deuda hoy, deuda en el mes 2, fecha focal en el mes 3" style="width:100%;max-width:600px"><line x1="30" y1="45" x2="570" y2="45" stroke="currentColor" stroke-width="3"/><g fill="#f2b705" stroke="currentColor"><circle cx="30" cy="45" r="8"/><circle cx="390" cy="45" r="8"/><circle cx="570" cy="45" r="8"/></g><g fill="currentColor" font-size="14" text-anchor="middle"><text x="30" y="20">$3.000 y pago $2.000</text><text x="390" y="20">$2.000 deuda</text><text x="570" y="20">X (fecha focal)</text><text x="30" y="78">mes 0</text><text x="390" y="78">mes 2</text><text x="570" y="78">mes 3</text></g></svg>
+        <div data-ex="mover,vf1,vp2,valor,digna,digna4,diario,t1,t2,t3,t4,t5,t6,t7,t8,t9"></div>
+    </section>
+
+    <div class="px"><figure><img class="pimg" alt="Imagen de ejemplo: serie de pagos periódicos" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500'><rect width='800' height='500' fill='%23155d8a'/><line x1='80' y1='250' x2='720' y2='250' stroke='white' stroke-width='6'/><g fill='%23f2b705'><circle cx='160' cy='250' r='24'/><circle cx='300' cy='250' r='24'/><circle cx='440' cy='250' r='24'/><circle cx='580' cy='250' r='24'/><circle cx='700' cy='250' r='24'/></g></svg>"><figcaption>Las anualidades son pagos iguales a intervalos iguales</figcaption></figure></div>
+
+    <section class="t" id="anualidades">
+        <h2>Anualidades</h2>
+        <p>Una anualidad es una sucesión de pagos (rentas) generalmente iguales, a intervalos iguales y con interés compuesto. La palabra no implica pagos anuales: pueden ser mensuales, semanales o diarios.</p>
+        <ul><li>Ordinaria o vencida: pagos al final de cada periodo.</li><li>Anticipada: pagos al comienzo de cada periodo.</li><li>Cierta: se conocen las fechas extremas. Eventual: al menos una fecha es desconocida.</li><li>Inmediata: paga desde el primer periodo. Diferida: el primer pago se retrasa.</li><li>Simple: la frecuencia de pago coincide con la de capitalización. General: son distintas.</li><li>Perpetua: los pagos no tienen fin.</li></ul>
+        <div class="fm">Monto ordinaria: M = R[((1 + i/p)<sup>np</sup> − 1) / (i/p)]<br>Valor presente ordinaria: C = R[(1 − (1 + i/p)<sup>−np</sup>) / (i/p)]<br>Anticipada: se multiplica por (1 + i/p)</div>
+        <div data-ex="anual,vencida,anticipada,cierta,eventual,inmediata,diferida,simpleA,general,reqv,perpetua,ahorro,multiple,resumen"></div>
+    </section>
+
+    <section class="t" id="gradientes">
+        <h2>Gradientes</h2>
+        <p>Un gradiente es una serie de flujos periódicos que cambia según una regla: en una cantidad fija G (aritmético) o en un porcentaje g (geométrico). Se usan en mantenimiento creciente, licencias con reajuste, ingresos proyectados y costos de nube sujetos a inflación.</p>
+        <div class="fm">Aritmético: A<sub>t</sub> = A₁ + (t − 1)G &nbsp; VP = Σ A<sub>t</sub>/(1 + i)<sup>t</sup><br>Geométrico: A<sub>t</sub> = A₁(1 + g)<sup>t−1</sup> &nbsp; VP = A₁[1 − ((1+g)/(1+i))<sup>n</sup>] / (i − g)</div>
+        <div data-ex="grad,gradg"></div>
+    </section>
+
+    <section class="t" id="amortizacion">
+        <h2>Amortización, TIR y CAUE</h2>
+        <p>Amortizar es pagar una deuda con cuotas periódicas que cubren interés y capital. Con interés simple la cuota es (C + I)/n. Con interés compuesto (cuota fija) se usa la fórmula de la anualidad: el interés de cada periodo es el saldo por la tasa, y el resto de la cuota reduce el capital.</p>
+        <div class="fm">Cuota fija: R = C·i / (1 − (1 + i)<sup>−n</sup>)<br>VAN = −I₀ + Σ F<sub>t</sub>/(1 + i)<sup>t</sup> &nbsp; TIR: tasa con VAN = 0<br>CAUE = VAN · i / (1 − (1 + i)<sup>−n</sup>)</div>
+        <p>Si VAN &gt; 0 (o TIR mayor que la tasa mínima) el proyecto conviene. Un CAUE positivo es un beneficio anual equivalente.</p>
+        <div data-ex="amort,tir"></div>
+    </section>
+
+    <footer id="fuentes">
+        <p><b>Fuentes.</b> Blank, L. y Tarquin, A. (2020). <i>Ingeniería económica</i> (8.ª ed.). McGraw-Hill. · Ayres, F. <i>Matemáticas financieras</i>. McGraw-Hill. · Villalobos, J. L. <i>Matemáticas financieras</i>. Pearson. · Material de clase de Ing. María del Pilar Avilés Vera, Universidad Agraria del Ecuador.</p>
+    </footer>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+    (function(){
+    var f=function(n){return isFinite(n)?n.toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2}):'—'};
+    var pc=function(n){return isFinite(n)?f(n*100)+' %':'—'};
+    var row=function(a,b){return '<div>'+a+' <b>'+b+'</b></div>'};
+    var P=function(x){return Math.pow(x[0],x[1])};
+    var EX={
+    simple:{t:'Interés producido en un tiempo dado',s:'¿Qué interés produce un capital de $40.000 en 1 año, 7 meses y 21 días al 24 % anual?',
+     F:[['C','Capital ($)',40000],['i','Tasa anual (%)',24],['y','Años',1],['m','Meses',7],['d','Días',21]],
+     fn:function(v){var n=(v.y*360+v.m*30+v.d)/360,I=v.C*v.i/100*n;return row('n =',f(n)+' años')+row('I = C·i·n =','$'+f(I))+row('M = C + I =','$'+f(v.C+I))}},
+    tasa:{t:'Hallar la tasa de interés',s:'¿A qué tasa estuvo invertido un capital de $110.000 que en 2 años y 5 meses produjo $39.875 de interés?',
+     F:[['C','Capital ($)',110000],['I','Interés ($)',39875],['y','Años',2],['m','Meses',5]],
+     fn:function(v){var n=v.y+v.m/12;return row('n =',f(n)+' años')+row('i = I/(C·n) =',pc(v.I/(v.C*n)))}},
+    tiempo:{t:'Hallar el tiempo',s:'¿Cuánto tiempo estuvo invertido un capital de $85.000 que produjo $35.700 de interés a 21 % anual?',
+     F:[['C','Capital ($)',85000],['I','Interés ($)',35700],['i','Tasa anual (%)',21]],
+     fn:function(v){var n=v.I/(v.C*v.i/100);return row('n = I/(C·i) =',f(n)+' años ('+f(n*12)+' meses)')}},
+    capital:{t:'Hallar el capital',s:'¿Qué capital al 12 % anual produce $15.000 de interés en 10 meses?',
+     F:[['I','Interés ($)',15000],['i','Tasa anual (%)',12],['m','Meses',10]],
+     fn:function(v){return row('C = I/(i·n) =','$'+f(v.I/(v.i/100*v.m/12)))}},
+    vps:{t:'Valor presente con interés simple',s:'Encontrar el valor presente, al 6 % simple, de $1.500 con vencimiento en 9 meses.',
+     F:[['M','Monto a pagar ($)',1500],['i','Tasa anual (%)',6],['m','Meses',9]],
+     fn:function(v){var C=v.M/(1+v.i/100*v.m/12);return row('C = M/(1 + i·n) =','$'+f(C))+row('Descuento D = M − C =','$'+f(v.M-C))}},
+    anticipado:{t:'Descuento anticipado (chulquero)',s:'Un chulquero presta $30.000 por 8 meses y cobra 35 % por anticipado. ¿Cuál es el descuento, el capital líquido y la tasa real?',
+     F:[['F','Monto del préstamo ($)',30000],['d','Tasa de descuento anual (%)',35],['m','Meses',8]],
+     fn:function(v){var n=v.m/12,d=v.d/100,D=v.F*d*n;return row('D = F·d·n =','$'+f(D))+row('P = F − D =','$'+f(v.F-D))+row('Tasa real i = d/(1 − n·d) =',pc(d/(1-n*d)))}},
+    montos:{t:'Diagrama de tiempo: financiar tres montos',s:'¿Cuánto invertir el 15 de febrero al 5,1 % simple anual para disponer de $7.000 (83 días), $15.500 (125 días) y $10.000 (311 días)?',
+     F:[['i','Tasa anual (%)',5.1],['a','Monto 1 ($)',7000],['da','Días 1',83],['b','Monto 2 ($)',15500],['db','Días 2',125],['c','Monto 3 ($)',10000],['dc','Días 3',311]],
+     fn:function(v){var g=function(M,d){return M/(1+v.i/100*d/360)},x=g(v.a,v.da),y=g(v.b,v.db),z=g(v.c,v.dc);return row('C₁ =','$'+f(x))+row('C₂ =','$'+f(y))+row('C₃ =','$'+f(z))+row('Inversión inicial =','$'+f(x+y+z))}},
+    comp:{t:'Monto compuesto',s:'Monto que se acumula en 1 año si $100 se invierten al 10 % compuesto trimestralmente.',
+     F:[['C','Capital ($)',100],['j','Tasa anual (%)',10],['p','Capitalizaciones por año',4],['n','Años',1]],
+     fn:function(v){var M=v.C*P([1+v.j/100/v.p,v.p*v.n]);return row('np =',f(v.p*v.n))+row('M = C(1 + i/p)^np =','$'+f(M))+row('I = M − C =','$'+f(M-v.C))}},
+    compc:{t:'Capital para un monto preestablecido',s:'¿Qué capital invertir al 12,69 % anual capitalizable por bimestre para tener $40.000 en 10 meses? ¿A cuánto ascienden los intereses?',
+     F:[['M','Monto deseado ($)',40000],['j','Tasa anual (%)',12.69],['p','Capitalizaciones por año',6],['m','Meses',10]],
+     fn:function(v){var np=v.p*v.m/12,C=v.M/P([1+v.j/100/v.p,np]);return row('np =',f(np))+row('C = M/(1 + i/p)^np =','$'+f(C))+row('Intereses =','$'+f(v.M-C))}},
+    equiv:{t:'Tasa equivalente',s:'¿Cuál es la tasa anual capitalizable por semestre equivalente al 12,96 % anual compuesto por mes?',
+     F:[['j','Tasa dada (% anual)',12.96],['p1','Capitaliza p₁ veces por año',12],['p2','Tasa buscada: p₂ veces por año',2]],
+     fn:function(v){var ie=P([1+v.j/100/v.p1,v.p1])-1,j2=v.p2*(P([1+ie,1/v.p2])-1);return row('Efectiva anual =',pc(ie))+row('Tasa equivalente j₂ =',pc(j2))}},
+    comparar:{t:'Toma de decisiones al invertir',s:'El arquitecto Gómez compara: a) 21,5 % capitalizable por semestre, b) 20,6 % por semana, c) 20,68 % por mes. ¿Cuál conviene?',
+     F:[['a','Opción a (%)',21.5],['pa','p a',2],['b','Opción b (%)',20.6],['pb','p b',52],['c','Opción c (%)',20.68],['pc','p c',12]],
+     fn:function(v){var e=function(j,p){return P([1+j/100/p,p])-1},A=e(v.a,v.pa),B=e(v.b,v.pb),C=e(v.c,v.pc),m=Math.max(A,B,C),n=m==A?'a':m==B?'b':'c';return row('Efectiva a =',pc(A))+row('Efectiva b =',pc(B))+row('Efectiva c =',pc(C))+row('Mejor opción:','la '+n)}},
+    valor:{t:'Ecuación de valor con fecha focal',s:'Una deuda de $3.000 vence hoy y otra de $2.000 en 2 meses. Se propone pagar $2.000 hoy y X en la fecha focal (mes 3) al 2 % mensual.',
+     F:[['a','Deuda hoy ($)',3000],['b','Deuda posterior ($)',2000],['t','Mes de la deuda posterior',2],['h','Pago hoy ($)',2000],['i','Tasa mensual (%)',2],['k','Mes focal',3]],
+     fn:function(v){var q=1+v.i/100,X=v.a*P([q,v.k])+v.b*P([q,v.k-v.t])-v.h*P([q,v.k]);return row('Obligaciones en el mes '+v.k+' =','$'+f(v.a*P([q,v.k])+v.b*P([q,v.k-v.t])))+row('X =','$'+f(X))}},
+    anual:{t:'Monto y valor presente de una anualidad',s:'Rentas iguales de $500 al 12 % anual durante 2 años: calcula el monto (VF) y el valor presente (VP), ordinaria o anticipada.',
+     F:[['R','Renta ($)',500],['j','Tasa anual (%)',12],['p','Pagos y capitalizaciones por año',12],['y','Años',2],['k','Tipo',0,['Ordinaria (vencida)','Anticipada']]],
+     fn:function(v){var i=v.j/100/v.p,n=v.p*v.y,u=P([1+i,n]),M=v.R*(u-1)/i,C=v.R*(1-1/u)/i,a=v.k==1?1+i:1;return row('i por periodo =',pc(i))+row('Periodos n =',f(n))+row('Monto M =','$'+f(M*a))+row('Valor presente C =','$'+f(C*a))}},
+    grad:{t:'Gradiente aritmético',s:'Costos de mantenimiento: $1.000 al final del año 1, con aumento de $200 por año durante 5 años, a 10 % anual.',
+     F:[['A','Primer pago A₁ ($)',1000],['G','Incremento G ($)',200],['n','Años',5],['i','Tasa anual (%)',10]],
+     fn:function(v){var vp=0,q=1+v.i/100,k;for(k=1;k<=v.n;k++)vp+=(v.A+(k-1)*v.G)/P([q,k]);return row('Último pago =','$'+f(v.A+(v.n-1)*v.G))+row('VP =','$'+f(vp))+row('VF al año n =','$'+f(vp*P([q,v.n])))}},
+    gradg:{t:'Gradiente geométrico',s:'Un servicio en la nube cuesta $1.000 el año 1 y se reajusta 5 % por año durante 5 años. Tasa 10 % anual.',
+     F:[['A','Primer pago A₁ ($)',1000],['g','Crecimiento g (%)',5],['n','Años',5],['i','Tasa anual (%)',10]],
+     fn:function(v){var g=v.g/100,i=v.i/100,vp=Math.abs(i-g)<1e-9?v.n*v.A/(1+i):v.A*(1-P([(1+g)/(1+i),v.n]))/(i-g);return row('Último pago =','$'+f(v.A*P([1+g,v.n-1])))+row('VP =','$'+f(vp))+row('VF =','$'+f(vp*P([1+i,v.n])))}}
+    };
+    var FM={simpleM:'I = C·i·n; M = C + I',simple:'I = C·i·n; n = días/360',tasa:'i = I / (C·n)',tiempo:'n = I / (C·i)',capital:'C = I / (i·n)',deposito:'M = C(1 + i·n) a la fecha común; disponible = depósitos − retiro',ayres:'Σ obligaciones(1 + i·n) = Σ pagos(1 + i·n) en la fecha focal',vps:'C = M / (1 + i·n)',anticipado:'D = F·d·n; P = F − D; i = d/(1 − n·d)',montos:'C = M / (1 + i·d/360), sumados',amsimple:'I = C·i·n; cuota = (C + I)/n',comp:'M = C(1 + i/p)^np',comp2:'M = C(1 + i/p)^np',compc:'C = M / (1 + i/p)^np',compc5:'C = M / (1 + i/p)^np',comp6:'M = C(1 + i/p)^np',comp9:'M = C(1 + i/p)^np',tiempoC:'n = ln(M/C) / (p·ln(1 + i/p))',tasaC:'i = p[(M/C)^(1/np) − 1]',contado:'Precio = anticipo + pago/(1 + i/p)^np',equiv:'(1 + j₁/p₁)^p₁ = (1 + j₂/p₂)^p₂',comparar:'ie = (1 + j/p)^p − 1',vfvp:'VF = VP(1 + i)^n; VP = VF/(1 + i)^n',valor:'Σ obligaciones en la fecha focal = Σ pagos en la fecha focal',digna:'P(1+i)^F = A(1+i)^(F−t₁) + B(1+i)^(F−t₂) + X(1+i)^(F−T)',diario:'X = A(1 + i/p)^n₁ + B(1 + i/p)^−n₂',anual:'M = R[((1+i)^n − 1)/i]; C = R[(1 − (1+i)^−n)/i]; anticipada × (1+i)',perpetua:'C = R / i',grad:'VP = Σ [A₁ + (t−1)G]/(1+i)^t',gradg:'VP = A₁[1 − ((1+g)/(1+i))^n]/(i − g)',amort:'R = C·i / (1 − (1+i)^−n)',tir:'VAN = −I₀ + ΣF/(1+i)^t; VAN(TIR) = 0'};
+    var ST=function(id,e,v){var d=e.F.map(function(x){return x[0]+' = '+(x[3]?x[3][v[x[0]]]:v[x[0]])}).join(', ');return '<div>Datos: '+d+'</div>'+(FM[id]?'<div>Fórmula: <i>'+FM[id]+'</i></div>':'')+'<hr style="border:0;border-top:1px solid var(--line)">'};
+    var ln=Math.log;
+    EX.simpleM={t:'Préstamo a plazo en meses',s:'Préstamo de $1.000 al 12 % anual por 8 meses. Práctica: $2.400 al 9 % por 5 meses da I = $90 y M = $2.490.',F:[['C','Capital ($)',1000],['i','Tasa anual (%)',12],['m','Meses',8]],fn:function(v){var I=v.C*v.i/100*v.m/12;return row('n =',f(v.m/12)+' años')+row('I =','$'+f(I))+row('M = C + I =','$'+f(v.C+I))}};
+    EX.deposito={t:'Depósitos y retiro en una fecha común',s:'Adriana deposita $15.000 el 15 dic y $10.000 el 11 mar, y retira $9.500 el 28 ene. Valora todo al 9 de mayo con 12,48 % simple anual.',F:[['i','Tasa simple anual (%)',12.48],['a','Depósito 1 ($)',15000],['da','Días hasta el 9 may',145],['b','Depósito 2 ($)',10000],['db','Días hasta el 9 may',59],['r','Retiro ($)',9500],['dr','Días hasta el 9 may',101]],fn:function(v){var g=function(M,d){return M*(1+v.i/100*d/360)},D=g(v.a,v.da)+g(v.b,v.db),R=g(v.r,v.dr);return row('Depósitos acumulados =','$'+f(D))+row('Retiro equivalente =','$'+f(R))+row('Disponible el 9 de mayo =','$'+f(D-R))+row('Interés neto =','$'+f(D-R-(v.a+v.b-v.r)))}};
+    EX.ayres={t:'Ecuación de valor con interés simple (Ayres)',s:'B debe $1.060 (préstamo con intereses) en 6 meses y $2.500 en 9 meses. Paga $2.000 hoy y X en 12 meses. Rendimiento 5 % simple, fecha focal al mes 12.',F:[['a','Deuda 1 ($)',1060],['ta','Mes deuda 1',6],['b','Deuda 2 ($)',2500],['tb','Mes deuda 2',9],['h','Pago hoy ($)',2000],['k','Mes focal',12],['i','Tasa anual (%)',5]],fn:function(v){var g=function(M,t){return M*(1+v.i/100*(v.k-t)/12)};return row('Obligaciones en la fecha focal =','$'+f(g(v.a,v.ta)+g(v.b,v.tb)))+row('Pago de hoy en la fecha focal =','$'+f(g(v.h,0)))+row('X =','$'+f(g(v.a,v.ta)+g(v.b,v.tb)-g(v.h,0)))}};
+    EX.amsimple={t:'Amortización con interés simple',s:'Un préstamo de $1.200 al 12 % anual se paga en 6 cuotas mensuales iguales, con interés simple sobre el capital inicial.',F:[['C','Capital ($)',1200],['i','Tasa anual (%)',12],['m','Meses (cuotas)',6]],fn:function(v){var I=v.C*v.i/100*v.m/12;return row('Interés total =','$'+f(I))+row('Total a pagar =','$'+f(v.C+I))+row('Cuota mensual =','$'+f((v.C+I)/v.m))}};
+    var cp=function(o){return Object.assign({},EX.comp,o)},cc=function(o){return Object.assign({},EX.compc,o)};
+    EX.comp2=cp({t:'Monto con capitalización semestral',s:'Monto en 3 años de $65.000 al 10 % compuesto por semestre (resultado de clase: $87.106,22).',F:[['C','Capital ($)',65000],['j','Tasa anual (%)',10],['p','Capitalizaciones por año',2],['n','Años',3]]});
+    EX.compc5=cc({t:'Tarea 4.2, ejercicio 5',s:'¿Qué capital invertir al 13,6 % capitalizable por mes para disponer de $13.000 en 7 meses?',F:[['M','Monto ($)',13000],['j','Tasa anual (%)',13.6],['p','Capitalizaciones por año',12],['m','Meses',7]]});
+    EX.comp6=cp({t:'Tarea 4.2, ejercicio 6',s:'¿Cuánto se acumula al 18,6 % capitalizable por bimestre en 2 años si se invierten $35.000?',F:[['C','Capital ($)',35000],['j','Tasa anual (%)',18.6],['p','Capitalizaciones por año',6],['n','Años',2]]});
+    EX.comp9=cp({t:'Tarea 4.2, ejercicio 9',s:'Pagaré de $35.000 del 3 de marzo al 3 de junio, con 15,3 % anual compuesto por mes. ¿Valor nominal?',F:[['C','Préstamo ($)',35000],['j','Tasa anual (%)',15.3],['p','Capitalizaciones por año',12],['n','Años (3 meses = 0,25)',0.25]]});
+    EX.tiempoC={t:'Tiempo en interés compuesto',s:'Ejercicio 7: ¿en cuánto tiempo se duplica un capital al 11,2 % compuesto por semana? Ejercicio 10: $175.000 que se liquidan con $230.000 al 24,96 % por quincena (cambia los datos).',F:[['C','Capital ($)',1],['M','Monto ($)',2],['j','Tasa anual (%)',11.2],['p','Capitalizaciones por año',52]],fn:function(v){var np=ln(v.M/v.C)/ln(1+v.j/100/v.p);return row('np (periodos) =',f(np))+row('n =',f(np/v.p)+' años ('+f(np/v.p*12)+' meses)')}};
+    EX.tasaC={t:'Tasa en interés compuesto',s:'Ejercicio 12: un televisor de $4.500 se liquida con $5.200 a los 5 meses. ¿Tasa anual capitalizable por quincena? Ejercicio 8: capital que crece 45 % en 2 años (C = 1, M = 1,45, 24 meses).',F:[['C','Capital ($)',4500],['M','Monto ($)',5200],['p','Capitalizaciones por año',24],['m','Meses',5]],fn:function(v){var np=v.p*v.m/12;return row('np =',f(np))+row('i anual capitalizable =',pc(v.p*(P([v.M/v.C,1/np])-1)))}};
+    EX.contado={t:'Precio de contado (ejercicio 11)',s:'Computadora con $5.600 de anticipo y un pago de $10.000 a los 2 meses, con 18,72 % compuesto por mes. ¿Precio de contado?',F:[['A','Anticipo ($)',5600],['B','Pago posterior ($)',10000],['m','Meses del pago',2],['j','Tasa anual (%)',18.72],['p','Capitalizaciones por año',12]],fn:function(v){var vp=v.B/P([1+v.j/100/v.p,v.p*v.m/12]);return row('Valor presente del pago =','$'+f(vp))+row('Precio de contado =','$'+f(v.A+vp))}};
+    EX.vfvp={t:'Valor futuro y valor presente',s:'Ejemplo 1: $2.000 al 3 % mensual por 6 meses da $2.388,10. Ejemplo 2: para tener $5.000 en 10 meses al 2 % mensual se invierten $4.101,62 (cambia a Valor presente).',F:[['k','Calcular',0,['Valor futuro','Valor presente']],['x','Cantidad ($)',2000],['i','Tasa por periodo (%)',3],['n','Periodos',6]],fn:function(v){var q=P([1+v.i/100,v.n]);return v.k==0?row('VF =','$'+f(v.x*q))+row('Interés =','$'+f(v.x*q-v.x)):row('VP =','$'+f(v.x/q))}};
+    EX.digna={t:'Digna Abreu: ecuación de valor con fecha focal',s:'Recibió $78.000 al 24 % convertible mensual y paga $18.000 a 1,5 meses, $30.000 a 4 meses y un último pago a 8 meses. Resultado: $38.443,84. Prueba fecha focal 4 y da lo mismo.',F:[['P','Préstamo ($)',78000],['j','Tasa anual (%)',24],['A','Pago 1 ($)',18000],['t1','Mes pago 1',1.5],['B','Pago 2 ($)',30000],['t2','Mes pago 2',4],['T','Mes pago final',8],['F','Mes fecha focal',8]],fn:function(v){var q=1+v.j/100/12,X=(v.P*P([q,v.F])-v.A*P([q,v.F-v.t1])-v.B*P([q,v.F-v.t2]))/P([q,v.F-v.T]);return row('Pago final X =','$'+f(X))+row('Interés total =','$'+f(v.A+v.B+X-v.P))}};
+    EX.diario={t:'Deuda con capitalización diaria',s:'Debe $30.000 el 12 de junio y $45.000 el 10 de diciembre; el primero no se pagó. ¿Cuánto pagar el 5 de noviembre al 54 % capitalizable diariamente? (146 y 35 días)',F:[['A','Pago atrasado ($)',30000],['n1','Días de atraso',146],['B','Pago futuro ($)',45000],['n2','Días de anticipo',35],['j','Tasa anual (%)',54],['p','Días por año',360]],fn:function(v){var q=1+v.j/100/v.p;return row('X =','$'+f(v.A*P([q,v.n1])+v.B*P([q,-v.n2])))}};
+    EX.perpetua={t:'Anualidad perpetua',s:'Una beca mensual de $200 se paga con los intereses de un capital donado que rinde 6 % anual. ¿Qué capital la sostiene?',F:[['R','Renta mensual ($)',200],['j','Tasa anual (%)',6],['p','Pagos por año',12]],fn:function(v){return row('C = R / i =','$'+f(v.R/(v.j/100/v.p)))}};
+    var og=EX.grad.fn;EX.grad.fn=function(v){var q=1+v.i/100,k,vp=0,h='<table style="width:100%;border-collapse:collapse;margin-top:8px"><tr><td>Año</td><td>Pago</td><td>Factor VP</td><td>Valor presente</td></tr>';for(k=1;k<=Math.min(v.n,30);k++){var a=v.A+(k-1)*v.G,fa=1/P([q,k]);vp+=a*fa;h+='<tr><td>'+k+'</td><td>$'+f(a)+'</td><td>'+fa.toFixed(4)+'</td><td>$'+f(a*fa)+'</td></tr>'}return og(v)+h+'</table>'};
+    EX.amort={t:'Tabla de amortización (cuota fija)',s:'Préstamo de $10.000 al 12 % anual pagado en cuotas fijas con interés compuesto durante 1 año. Se muestran hasta 12 periodos.',F:[['C','Préstamo ($)',10000],['j','Tasa anual (%)',12],['p','Pagos por año',12],['y','Años',1]],fn:function(v){var i=v.j/100/v.p,n=Math.round(v.p*v.y),R=v.C*i/(1-P([1+i,-n])),s=v.C,k,h='<table style="width:100%;border-collapse:collapse;margin-top:8px"><tr><td>N.°</td><td>Cuota</td><td>Interés</td><td>Capital</td><td>Saldo</td></tr>';for(k=1;k<=Math.min(n,12);k++){var it=s*i;s-=R-it;h+='<tr><td>'+k+'</td><td>'+f(R)+'</td><td>'+f(it)+'</td><td>'+f(R-it)+'</td><td>'+f(Math.max(s,0))+'</td></tr>'}return row('Cuota fija R =','$'+f(R))+row('Total pagado =','$'+f(R*n))+row('Interés total =','$'+f(R*n-v.C))+h+'</table>'}};
+    EX.tir={t:'VAN, TIR y CAUE de un proyecto',s:'Un proyecto de TI requiere una inversión inicial de $10.000 y genera ahorros de $3.000, $3.500, $4.000, $4.500 y $5.000 en los años 1 a 5. Con una tasa mínima de 10 %, ¿conviene?',F:[['I','Inversión inicial ($)',10000],['a','Flujo año 1',3000],['b','Flujo año 2',3500],['c','Flujo año 3',4000],['d','Flujo año 4',4500],['e','Flujo año 5',5000],['i','Tasa mínima (%)',10]],fn:function(v){var fl=[v.a,v.b,v.c,v.d,v.e],nv=function(r){return fl.reduce(function(s,x,k){return s+x/P([1+r,k+1])},-v.I)},lo=-0.99,hi=10,m,k;for(k=0;k<200;k++){m=(lo+hi)/2;if(nv(m)>0)lo=m;else hi=m}var i=v.i/100,van=nv(i);return row('VAN =','$'+f(van))+row('TIR =',pc(m))+row('CAUE =','$'+f(van*i/(1-P([1+i,-5]))))+row('Decisión:',van>0?'conviene (VAN > 0)':'no conviene (VAN < 0)')}};
+
+    var an=function(o){return Object.assign({},EX.anual,o)};
+    var AF=function(R,j,p,y,k){return [['R','Renta ($)',R],['j','Tasa anual (%)',j],['p','Pagos y capitalizaciones por año',p],['y','Años',y],['k','Tipo',k,['Ordinaria (vencida)','Anticipada']]]};
+    EX.c13={t:'Tarea 4.2, ejercicio 13',s:'¿Qué día se cancela con $21.000 un crédito de $18.750 concedido el 5 de junio con cargos de 16,72 % compuesto por día?',F:[['C','Crédito ($)',18750],['M','Pago ($)',21000],['j','Tasa anual (%)',16.72],['p','Días por año',360]],fn:function(v){var n=ln(v.M/v.C)/ln(1+v.j/100/v.p),d=new Date(Date.UTC(2026,5,5)+Math.round(n)*864e5);return row('Días =',f(n)+' (≈ '+Math.round(n)+')')+row('Fecha de pago ≈',d.toLocaleDateString('es-EC',{day:'numeric',month:'long',timeZone:'UTC'}))}};
+    EX.c14={t:'Tarea 4.2, ejercicio 14',s:'Precio de 5 impresoras que se pagan con anticipo del 30 % y dos abonos de $7.000 y $9.000 a 2 y 3 meses, al 9,6 % capitalizable por quincena.',F:[['u','Anticipo (%)',30],['a','Abono 1 ($)',7000],['m1','Mes abono 1',2],['b','Abono 2 ($)',9000],['m2','Mes abono 2',3],['j','Tasa anual (%)',9.6],['p','Capitalizaciones por año',24]],fn:function(v){var g=function(A,m){return A/P([1+v.j/100/v.p,v.p*m/12])},vp=g(v.a,v.m1)+g(v.b,v.m2),pr=vp/(1-v.u/100);return row('VP de los abonos =','$'+f(vp))+row('Precio de las 5 impresoras =','$'+f(pr))+row('Anticipo =','$'+f(pr*v.u/100))+row('Precio por impresora =','$'+f(pr/5))}};
+    EX.c15={t:'Tarea 4.2, ejercicio 15',s:'Refrigerador de contado $7.850, con anticipo del 35 % y un pago adicional de $5.650. ¿Cuánto tiempo después se paga, al 18,6 % capitalizable por semana?',F:[['c','Precio de contado ($)',7850],['u','Anticipo (%)',35],['M','Pago adicional ($)',5650],['j','Tasa anual (%)',18.6],['p','Capitalizaciones por año',52]],fn:function(v){var S=v.c*(1-v.u/100),np=ln(v.M/S)/ln(1+v.j/100/v.p);return row('Saldo a financiar =','$'+f(S))+row('Periodos np =',f(np)+' semanas')+row('Tiempo =',f(np/v.p*12)+' meses')}};
+    EX.t1={t:'Tarea semana 5, ejercicio 1 (Pedro Olivo)',s:'Depósito de $25.000 al 0,75 % quincenal. Dos retiros iguales a los 2 y 6 meses, depósito de $20.000 a los 9 meses y saldo de $24.894,97 a los 12 meses. Fecha focal: mes 12 (1 mes = 2 quincenas).',F:[['C','Depósito inicial ($)',25000],['j','Tasa quincenal (%)',0.75],['d','Depósito mes 9 ($)',20000],['B','Saldo mes 12 ($)',24894.97]],fn:function(v){var q=1+v.j/100,R=(v.C*P([q,24])+v.d*P([q,6])-v.B)/(P([q,20])+P([q,12]));return row('Valor de cada retiro R =','$'+f(R))}};
+    EX.t2={t:'Tarea semana 5, ejercicio 2',s:'Deuda de 2 partidas de $180.000 a 4 y 8 meses, que se liquida con 4 abonos semestrales desde hoy (meses 0, 6, 12, 18). Pagos 2 y 3 = doble del primero; el cuarto = triple. Tasa 18 % convertible bimestralmente. Fecha focal: hoy.',F:[['D','Cada partida ($)',180000],['m1','Mes partida 1',4],['m2','Mes partida 2',8],['j','Tasa anual (%)',18],['p','Capitalizaciones por año',6],['k2','Pago 2 (× primero)',2],['k3','Pago 3 (× primero)',2],['k4','Pago 4 (× primero)',3]],fn:function(v){var w=function(m){return P([1+v.j/100/v.p,-v.p*m/12])},x=v.D*(w(v.m1)+w(v.m2))/(1+v.k2*w(6)+v.k3*w(12)+v.k4*w(18));return row('Pago 1 =','$'+f(x))+row('Pago 2 =','$'+f(v.k2*x))+row('Pago 3 =','$'+f(v.k3*x))+row('Pago 4 =','$'+f(v.k4*x))}};
+    EX.t3={t:'Tarea semana 5, ejercicio 3',s:'Se invierten $1.500 al 1,5 % efectivo mensual durante 8 meses. Valor futuro.',F:[['C','Capital ($)',1500],['i','Tasa mensual (%)',1.5],['n','Meses',8]],fn:function(v){return row('VF = VP(1 + i)^n =','$'+f(v.C*P([1+v.i/100,v.n])))}};
+    EX.t4={t:'Tarea semana 5, ejercicio 4',s:'Una obligación de $4.800 vence en 12 meses. Valor actual al 1,2 % mensual.',F:[['M','Obligación ($)',4800],['i','Tasa mensual (%)',1.2],['n','Meses',12]],fn:function(v){return row('VP = VF/(1 + i)^n =','$'+f(v.M/P([1+v.i/100,v.n])))}};
+    EX.t5=Object.assign({},EX.valor,{t:'Tarea semana 5, ejercicio 5',s:'Deuda de $2.500 hoy y otra de $1.800 en 4 meses. Se propone pagar $2.000 hoy y X en 6 meses. Tasa 1,8 % mensual, fecha focal en el mes 6.',F:[['a','Deuda hoy ($)',2500],['b','Deuda posterior ($)',1800],['t','Mes de la deuda posterior',4],['h','Pago hoy ($)',2000],['i','Tasa mensual (%)',1.8],['k','Mes focal',6]]});
+    EX.t6={t:'Tarea semana 5, ejercicio 6',s:'No se pueden sumar $1.000 de hoy con $1.200 de dentro de un año, porque el dinero vale distinto en el tiempo: hay que llevar ambos a una misma fecha.',F:[['A','Cantidad hoy ($)',1000],['B','Cantidad futura ($)',1200],['i','Tasa por periodo (%)',8],['n','Periodos',1]],fn:function(v){var q=P([1+v.i/100,v.n]);return row('Suma incorrecta =','$'+f(v.A+v.B))+row('Suma correcta hoy =','$'+f(v.A+v.B/q))+row('Suma correcta en el periodo '+v.n+' =','$'+f(v.A*q+v.B))}};
+    EX.t7={t:'Tarea semana 5, ejercicio 7',s:'Compare A) $3.600 hoy con B) $4.000 dentro de 9 meses, tasa efectiva mensual 1,1 %.',F:[['A','Oferta A hoy ($)',3600],['B','Oferta B futura ($)',4000],['m','Meses de B',9],['i','Tasa mensual (%)',1.1]],fn:function(v){var b=v.B/P([1+v.i/100,v.m]);return row('Valor hoy de A =','$'+f(v.A))+row('Valor hoy de B =','$'+f(b))+row('Mayor valor equivalente:',b>v.A?'oferta B':'oferta A')}};
+    EX.t8={t:'Tarea semana 5, ejercicio 8',s:'Una inversión de $2.200 se convierte en $2.600 en 10 meses. Tasa efectiva mensual.',F:[['C','Inversión ($)',2200],['M','Monto ($)',2600],['n','Meses',10]],fn:function(v){return row('i = (M/C)^(1/n) − 1 =',pc(P([v.M/v.C,1/v.n])-1))}};
+    EX.t9={t:'Tarea semana 5, ejercicio 9',s:'Línea de tiempo de una deuda con tres pagos: $700 en el mes 2, $900 en el mes 5 y $1.100 en el mes 8. Valor equivalente en el mes 8 al 1 % mensual.',F:[['a','Pago 1 ($)',700],['ta','Mes',2],['b','Pago 2 ($)',900],['tb','Mes',5],['c','Pago 3 ($)',1100],['tc','Mes',8],['k','Mes focal',8],['i','Tasa mensual (%)',1]],fn:function(v){var q=1+v.i/100,g=function(M,t){return M*P([q,v.k-t])};return row('Línea de tiempo:','mes '+v.ta+' ($'+f(v.a)+') — mes '+v.tb+' ($'+f(v.b)+') — mes '+v.tc+' ($'+f(v.c)+') — focal: mes '+v.k)+row('Valor equivalente =','$'+f(g(v.a,v.ta)+g(v.b,v.tb)+g(v.c,v.tc)))}};
+    EX.vencida=an({t:'Anualidad vencida (ordinaria)',s:'Primera renta al final del primer periodo, como en la amortización de un crédito. Ejemplo: mensualidades de $500 al 12 % por 2 años.'});
+    EX.anticipada=an({t:'Anualidad anticipada',s:'Rentas al inicio de cada periodo, como depósitos mensuales desde la apertura de una cuenta. Ejemplo: $500 mensuales al 12 % por 2 años.',F:AF(500,12,12,2,1)});
+    EX.cierta=an({t:'Anualidad cierta',s:'Se conocen las fechas inicial y final. Ejemplo: crédito automotriz con 36 mensualidades de $400 al 14,4 %.',F:AF(400,14.4,12,3,0)});
+    EX.inmediata=an({t:'Anualidad inmediata',s:'Los pagos empiezan desde el primer periodo. Ejemplo: abonos de $800 mensuales desde el día de la compra de un departamento (anticipada), 9 % por 3 años.',F:AF(800,9,12,3,1)});
+    EX.simpleA=an({t:'Anualidad simple',s:'La frecuencia de pago coincide con la de capitalización. Ejemplo: depósitos mensuales de $300 a una cuenta que rinde 11 % compuesto por mes, durante 5 años.',F:AF(300,11,12,5,0)});
+    EX.eventual={t:'Anualidad eventual (plazo desconocido)',s:'No se conoce una fecha extrema, como una pensión que termina al fallecer. Aquí: ¿en cuánto tiempo se agota un capital de $20.000 con retiros de $500 al 12 % anual?',F:[['C','Capital ($)',20000],['R','Retiro por periodo ($)',500],['j','Tasa anual (%)',12],['p','Retiros por año',12]],fn:function(v){var i=v.j/100/v.p,x=1-v.C*i/v.R;if(x<=0)return row('Resultado:','nunca se agota: la renta no supera el interés');var n=-ln(x)/ln(1+i);return row('n = −ln(1 − C·i/R)/ln(1 + i) =',f(n)+' periodos')+row('Plazo =',f(n/v.p)+' años')}};
+    EX.diferida={t:'Anualidad diferida',s:'Compre ahora y pague después: 12 abonos de $200 con 3 meses de gracia (primer pago al final del mes 4), 12 % capitalizable por mes.',F:[['R','Renta ($)',200],['j','Tasa anual (%)',12],['p','Pagos por año',12],['n','Número de pagos',12],['d','Periodos de gracia',3]],fn:function(v){var i=v.j/100/v.p,a=v.R*(1-P([1+i,-v.n]))/i;return row('VP al inicio del pago =','$'+f(a))+row('VP hoy = VP·(1 + i)^−d =','$'+f(a*P([1+i,-v.d])))}};
+    EX.general={t:'Anualidad general',s:'Los periodos de capitalización difieren de los de pago. Ejemplo: renta mensual de $1.000 con 12 % capitalizable por trimestre durante 2 años.',F:[['R','Renta ($)',1000],['j','Tasa anual (%)',12],['pc','Capitalizaciones por año',4],['pp','Pagos por año',12],['y','Años',2]],fn:function(v){var i=P([1+v.j/100/v.pc,v.pc/v.pp])-1,n=v.pp*v.y,u=P([1+i,n]);return row('Tasa equivalente por periodo de pago =',pc(i))+row('Monto M =','$'+f(v.R*(u-1)/i))+row('Valor presente C =','$'+f(v.R*(1-1/u)/i))}};
+    EX.reqv={t:'Rentas equivalentes',s:'¿Qué renta mensual equivale a rentas trimestrales de $1.500 durante 3 años, con 12 % capitalizable por mes? (mismo monto final)',F:[['R1','Renta original ($)',1500],['pp1','Pagos por año (original)',4],['j','Tasa anual (%)',12],['pc','Capitalizaciones por año',12],['y','Años',3],['pp2','Pagos por año (nueva)',12]],fn:function(v){var e=function(pp){return P([1+v.j/100/v.pc,v.pc/pp])-1},i1=e(v.pp1),i2=e(v.pp2),M=v.R1*(P([1+i1,v.pp1*v.y])-1)/i1;return row('Monto de la serie original =','$'+f(M))+row('Renta equivalente =','$'+f(M*i2/(P([1+i2,v.pp2*v.y])-1)))}};
+    EX.ahorro={t:'Aplicación: meta de ahorro',s:'¿Cuánto ahorrar cada mes para reunir $8.000 (p. ej. un servidor) en 2 años al 9 % capitalizable por mes?',F:[['M','Meta ($)',8000],['j','Tasa anual (%)',9],['p','Depósitos por año',12],['y','Años',2]],fn:function(v){var i=v.j/100/v.p;return row('R = M·i/((1 + i)^n − 1) =','$'+f(v.M*i/(P([1+i,v.p*v.y])-1)))}};
+    EX.multiple={t:'Aplicaciones múltiples: compra a crédito',s:'Un equipo se paga con $1.000 de anticipo, 12 cuotas mensuales de $300 y un pago final de $2.000 en el mes 18, al 12 % capitalizable por mes. Precio de contado.',F:[['A','Anticipo ($)',1000],['R','Cuota ($)',300],['n','Número de cuotas',12],['B','Pago final ($)',2000],['m','Mes del pago final',18],['j','Tasa anual (%)',12]],fn:function(v){var i=v.j/100/12,a=v.R*(1-P([1+i,-v.n]))/i,b=v.B*P([1+i,-v.m]);return row('VP de las cuotas =','$'+f(a))+row('VP del pago final =','$'+f(b))+row('Precio de contado =','$'+f(v.A+a+b))}};
+    EX.resumen={t:'Resumen: renta de una anualidad vencida',s:'Despejando R de la fórmula del valor presente: cuota de un crédito de $12.000 a 24 meses al 18 % capitalizable por mes.',F:[['C','Capital ($)',12000],['j','Tasa anual (%)',18],['p','Pagos por año',12],['y','Años',2]],fn:function(v){var i=v.j/100/v.p;return row('R = C·i/(1 − (1 + i)^−n) =','$'+f(v.C*i/(1-P([1+i,-v.p*v.y]))))}};
+    FM.c13=FM.tiempoC;FM.c14='Precio = VP de abonos / (1 − anticipo)';FM.c15='np = ln(M/saldo)/ln(1 + i/p)';FM.t1='Σ valores en el mes 12: C(1+i)^24 − R(1+i)^20 − R(1+i)^12 + D(1+i)^6 = saldo';FM.t2='VP de la deuda = x + 2x·v^3 + 2x·v^6 + 3x·v^9 (v = 1/(1 + i/p))';FM.t3=FM.t4=FM.vfvp;FM.t5=FM.valor;FM.t6='VP = VF/(1 + i)^n';FM.t7='VP = VF/(1 + i)^n; se compara en la misma fecha';FM.t8='i = (M/C)^(1/n) − 1';FM.t9='Σ M·(1 + i)^(fecha focal − t)';FM.eventual='n = −ln(1 − C·i/R)/ln(1 + i)';FM.diferida='VP = R·[(1 − (1+i)^−n)/i]·(1+i)^−d';FM.general='i_pago = (1 + j/pc)^(pc/pp) − 1; luego fórmulas de anualidad simple';FM.reqv='M igual en ambas series; R₂ = M·i₂/((1+i₂)^n₂ − 1)';FM.ahorro='R = M·i/((1 + i)^n − 1)';FM.multiple='Precio = anticipo + VP cuotas + VP pago final';FM.resumen='R = C·i/(1 − (1 + i)^−n)';['vencida','anticipada','cierta','inmediata','simpleA'].forEach(function(k){FM[k]=FM.anual});
+    /* ================= GRÁFICOS (como en las diapositivas) ================= */
+    var fm=function(n){if(!isFinite(n))return '—';return '$'+(Math.abs(n-Math.round(n))<0.005?Math.round(n).toLocaleString('es-EC'):f(n))};
+    var fk=function(n){var a=Math.abs(n);return a>=1e6?(n/1e6).toLocaleString('es-EC',{maximumFractionDigits:2})+' M':a>=1e5?(n/1e3).toLocaleString('es-EC',{maximumFractionDigits:1})+' mil':n.toLocaleString('es-EC',{maximumFractionDigits:a>=100?0:2})};
+    var R1=function(n){return Math.round(n*10)/10};
+    var SV=function(h,b,lab){return '<svg viewBox="0 0 660 '+h+'" class="tl" role="img" aria-label="'+(lab||'Diagrama')+'">'+b+'</svg>'};
+    var tri=function(x,y,dir,c){var d=dir>0?6:-6;return '<polygon points="'+(x-5)+','+(y-d)+' '+(x+5)+','+(y-d)+' '+x+','+y+'" fill="'+c+'"/>'};
+    var tx=function(x,y,t,cls,anc){return '<text x="'+R1(x)+'" y="'+R1(y)+'" class="'+(cls||'')+'" text-anchor="'+(anc||'middle')+'">'+t+'</text>'};
+    /* Línea de tiempo: o.T (largo), o.u (unidad), o.fl = [{t, a|txt, up, l, len}], o.ff (fecha focal), o.arcs, o.every, o.tl(t) */
+    var TL=function(o){
+     var T=Math.max(+o.T||0,1e-9),fl=o.fl||[],arcs=o.arcs&&o.ff!=null,Y=arcs?150:(o.top||92),H=arcs?310:(o.h||190),L=48,R=572,s='';
+     var X=function(t){return L+(R-L)*Math.min(Math.max(t,0),T)/T};
+     s+='<line x1="'+(L-18)+'" y1="'+Y+'" x2="'+(R+22)+'" y2="'+Y+'" class="ax"/>'+tri(R+28,Y,0,'currentColor').replace(/points="[^"]+"/,'points="'+(R+22)+','+(Y-5)+' '+(R+22)+','+(Y+5)+' '+(R+30)+','+Y+'"');
+     var tk=[];if(o.every){for(var k=0;k<=T+1e-9;k+=o.every)tk.push(k);if(Math.abs(tk[tk.length-1]-T)>1e-6)tk.push(T)}else{tk=[0,T];fl.forEach(function(q){tk.push(q.t)});if(o.ff!=null)tk.push(o.ff)}
+     var seen={};tk.filter(function(t){var k=R1(t);if(seen[k]||!isFinite(t))return false;return seen[k]=1}).forEach(function(t){var x=X(t);s+='<line x1="'+R1(x)+'" y1="'+(Y-4)+'" x2="'+R1(x)+'" y2="'+(Y+4)+'" class="ax"/>'+tx(x+(t===0?0:0),Y+17,o.tl?o.tl(t):(Math.round(t*100)/100).toLocaleString('es-EC'),'tk')});
+     s+=tx(656,Y-9,o.u||'','tk','end');
+     if(o.ff!=null){var xf=X(o.ff);s+='<line x1="'+R1(xf)+'" y1="'+(Y-(arcs?135:80))+'" x2="'+R1(xf)+'" y2="'+(Y+(arcs?140:85))+'" class="ff"/>'+tx(xf,Y-(arcs?138:83),'FF','ffl')}
+     var cnt={},lab=[];
+     fl.forEach(function(q){
+      if(!isFinite(q.t))return;var x=X(q.t),key=(q.up?'u':'d')+Math.round(x),st=(cnt[key]=(cnt[key]||0)+1)-1,len=q.len||40,c=q.up?'var(--up)':'var(--dn)';x+=st*12;
+      var t=q.txt!=null?q.txt:((q.l?q.l+' = ':'')+fm(q.a)),hw=t.length*3.5+3,lx=Math.min(Math.max(x,hw),658-hw);
+      if(q.up){s+='<line x1="'+R1(x)+'" y1="'+(Y-5)+'" x2="'+R1(x)+'" y2="'+(Y-5-len)+'" stroke="'+c+'" stroke-width="2.2"/>'+tri(x,Y-5-len,0,c);if(!q.hide)s+=tx(lx,Y-len-14-st*15,t,'fv up')}
+      else{s+='<line x1="'+R1(x)+'" y1="'+(Y+24)+'" x2="'+R1(x)+'" y2="'+(Y+24+len)+'" stroke="'+c+'" stroke-width="2.2"/>'+tri(x,Y+24+len,1,c);if(!q.hide)s+=tx(lx,Y+24+len+16+st*15,t,'fv dn')}
+      if(arcs&&Math.abs(q.t-o.ff)>1e-9&&!q.noarc){var x2=X(o.ff),y0=q.up?Y-len-34-st*15:Y+24+len+30+st*15,dy=(q.up?-1:1)*(16+Math.min(46,Math.abs(x2-x)*.16)),mx=(x+x2)/2;
+       s+='<path d="M'+R1(x)+','+y0+' Q'+R1(mx)+','+R1(y0+2*dy)+' '+R1(x2-(x2>x?3:-3))+','+y0+'" class="arc"/>'+tri(x2-(x2>x?3:-3),y0,q.up?1:0,'var(--mut)')+tx(mx,y0+dy+(q.up?-4:12),(Math.round(Math.abs(o.ff-q.t)*100)/100).toLocaleString('es-EC')+' '+(o.us||''),'arcl')}
+     });
+     return SV(H,s,o.lab||'Línea de tiempo');
+    };
+    /* Barras: o.labels, o.series=[{n,v,c}], o.pct, o.vals */
+    var BARS=function(o){
+     var L=64,R=644,T=o.series.length>1?40:22,B=212,H=248,lb=o.labels,S=o.series,all=[];S.forEach(function(q){q.v.forEach(function(x){if(isFinite(x))all.push(x)})});
+     var mx=Math.max.apply(null,all.concat([0])),mn=Math.min.apply(null,all.concat([0]));if(mx===mn)mx=mn+1;var st0=(mx-mn)/4,pw=Math.pow(10,Math.floor(Math.log10(st0))),stp=[1,2,2.5,5,10].map(function(m){return m*pw}).filter(function(x){return x>=st0})[0];mx=Math.ceil(mx/stp-1e-9)*stp;mn=Math.floor(mn/stp+1e-9)*stp;var Yf=function(v){return T+(B-T)*(mx-v)/(mx-mn)},fmt=o.pct?function(n){return (n*100).toLocaleString('es-EC',{maximumFractionDigits:2})+' %'}:fk,s='';
+     for(var v=mn;v<=mx+stp*1e-6;v+=stp){var y=Yf(v);s+='<line x1="'+L+'" y1="'+R1(y)+'" x2="'+R+'" y2="'+R1(y)+'" class="gr"/>'+tx(L-6,y+4,fmt(v),'tk','end')}
+     s+='<line x1="'+L+'" y1="'+R1(Yf(0))+'" x2="'+R+'" y2="'+R1(Yf(0))+'" class="ax"/>';
+     var gw=(R-L)/lb.length,bw=Math.min(40,gw*.78/S.length),show=o.vals!==false&&lb.length*S.length<=16,step=Math.ceil(lb.length/16);
+     lb.forEach(function(l,i){S.forEach(function(q,j){var v=q.v[i];if(!isFinite(v))return;var x=L+gw*i+(gw-bw*S.length)/2+bw*j,y=Math.min(Yf(v),Yf(0)),h=Math.max(Math.abs(Yf(v)-Yf(0)),.5);
+      s+='<rect x="'+R1(x+1)+'" y="'+R1(y)+'" width="'+R1(bw-2)+'" height="'+R1(h)+'" rx="2" fill="'+(v<0&&q.cn?q.cn:q.c)+'"><title>'+l+': '+(o.pct?fmt(v):fm(v))+'</title></rect>';
+      if(show)s+=v<0?tx(x+bw/2,y+16,fk(v),'bv bvi'):tx(x+bw/2,y-4,o.pct?(v*100).toLocaleString('es-EC',{maximumFractionDigits:2})+'%':fk(v),'bv')});
+      if(i%step===0)s+=tx(L+gw*i+gw/2,B+16,l,'tk')});
+     if(o.xl)s+=tx((L+R)/2,B+32,o.xl,'tk');
+     if(S.length>1){var lx=L;S.forEach(function(q){s+='<rect x="'+lx+'" y="8" width="12" height="12" rx="2" fill="'+q.c+'"/>'+tx(lx+17,18,q.n,'lg','start');lx+=q.n.length*7+40})}
+     return SV(H,s,o.lab||'Gráfico de barras');
+    };
+    var C1='var(--g)',C2='#f2b705',C3='#2f7dbf',CR='#c2410c';
+    var cm=function(v,n,u,lC,lM){return TL({T:n,u:u,fl:[{t:0,a:v.C,up:1,l:lC||'C'},{t:n,a:v.M,up:0,l:lM||'M'}]})};
+    var serie=function(n,first,R,o){o=o||{};var a=[];for(var k=0;k<n;k++){var t=first+k;a.push({t:t,a:R,up:o.up?1:0,len:30,hide:!(k===0||k===n-1),l:o.l||'R'})}return a};
+
+    /* ---- Ejercicios nuevos o ajustados según las diapositivas ---- */
+    EX.simpleM.t='Ejemplo resuelto: préstamo de 8 meses';EX.simpleM.s='Un préstamo de $1.000 al 12 % anual durante 8 meses. ¿Cuánto interés genera y cuánto se paga al vencimiento?';
+    EX.practica={t:'Práctica: inversión a 5 meses',s:'Una persona invierte $2.400 al 9 % anual simple durante 5 meses. ¿Cuánto gana en intereses? ¿Cuál es el monto al vencimiento?',F:[['C','Capital ($)',2400],['i','Tasa anual (%)',9],['m','Meses',5]],fn:EX.simpleM.fn};
+    EX.racional={t:'Valor presente y descuento racional',s:'Se pagarán $1.100 dentro de 1 año. La tasa simple es 10 % anual. ¿Cuál es el valor presente y el descuento?',F:[['M','Valor futuro F ($)',1100],['i','Tasa anual (%)',10],['n','Años',1]],fn:function(v){var C=v.M/(1+v.i/100*v.n);return row('VP = F/(1 + i·n) =','$'+f(C))+row('D = F − VP =','$'+f(v.M-C))}};
+    EX.ayres={t:'Ecuación de valor con interés simple (Ayres, pág. 44)',s:'B debe $1.000 por un préstamo con vencimiento en 6 meses, contratado originalmente a 1,5 años a la tasa de 4 %, y debe además $2.500 con vencimiento en 9 meses, sin intereses. Desea pagar $2.000 de inmediato y liquidar el saldo con un pago único dentro de 12 meses. Con un rendimiento de 5 % y la fecha focal dentro de un año, determine el pago único.',
+     F:[['o','Préstamo original ($)',1000],['r','Tasa original (%)',4],['ya','Plazo original (años)',1.5],['ta','Mes de vencimiento 1',6],['b','Deuda 2 ($)',2500],['tb','Mes de vencimiento 2',9],['h','Pago hoy ($)',2000],['k','Mes del pago único',12],['i','Rendimiento anual (%)',5]],
+     fn:function(v){var a=v.o*(1+v.r/100*v.ya),g=function(M,t){return M*(1+v.i/100*(v.k-t)/12)};return row('Valor al vencimiento = C(1 + i·n) =','$'+f(a))+row('Obligaciones en la fecha focal =','$'+f(g(a,v.ta)+g(v.b,v.tb)))+row('Pago de hoy en la fecha focal =','$'+f(g(v.h,0)))+row('X =','$'+f(g(a,v.ta)+g(v.b,v.tb)-g(v.h,0)))}};
+    EX.c7={t:'Tarea 4.2, ejercicio 7',s:'¿En cuánto tiempo se duplica un capital que se invierte al 11,2 % anual compuesto por semana?',F:[['C','Capital ($)',1],['M','Monto ($), el doble',2],['j','Tasa anual (%)',11.2],['p','Capitalizaciones por año',52]],fn:EX.tiempoC.fn};
+    EX.c10={t:'Tarea 4.2, ejercicio 10',s:'¿En cuánto tiempo se liquidará un crédito de $175.000 con intereses del 24,96 % compuesto por quincena y un pago al final de $230.000?',F:[['C','Crédito ($)',175000],['M','Pago final ($)',230000],['j','Tasa anual (%)',24.96],['p','Capitalizaciones por año',24]],fn:EX.tiempoC.fn};
+    EX.c12={t:'Tarea 4.2, ejercicio 12',s:'Un televisor cuyo precio es de $4.500 se liquida con $5.200 a los 5 meses. ¿Cuál es la tasa de interés anual capitalizable por quincena?',F:[['C','Precio ($)',4500],['M','Pago ($)',5200],['p','Capitalizaciones por año',24],['m','Meses',5]],fn:EX.tasaC.fn};
+    EX.c8={t:'Tarea 4.2, ejercicio 8',s:'¿Con qué tasa de interés anual compuesto por quincena un capital crece 45 % en 2 años?',F:[['g','Crecimiento del capital (%)',45],['y','Años',2],['p','Capitalizaciones por año',24]],fn:function(v){var np=v.p*v.y;return row('M/C =',f(1+v.g/100))+row('np =',f(np))+row('i = p[(M/C)^(1/np) − 1] =',pc(v.p*(P([1+v.g/100,1/np])-1)))}};
+    EX.comparar.s='Para invertir un capital, el arquitecto Gómez tiene estas opciones: a) plazo fijo al 21,5 % capitalizable por semestre; b) certificados que abonan el 20,6 % capitalizable cada semana; c) bonos que le dan el 20,68 % compuesto por mes. ¿Cuál le conviene?';
+    EX.comparar.fn=function(v){var e=function(j,p){return P([1+j/100/p,p])-1},m=function(ie){return 12*(P([1+ie,1/12])-1)},A=e(v.a,v.pa),B=e(v.b,v.pb),C=e(v.c,v.pc),mx=Math.max(A,B,C),n=mx==A?'a':mx==B?'b':'c';
+     return row('Tasa equivalente capitalizable por mes, opción a =',pc(m(A)))+row('Tasa equivalente capitalizable por mes, opción b =',pc(m(B)))+row('Tasa equivalente capitalizable por mes, opción c =',pc(m(C)))+row('Efectivas anuales: a, b, c =',pc(A)+' · '+pc(B)+' · '+pc(C))+row('Le conviene:','la opción '+n)};
+    EX.mover={t:'Regla para mover cantidades',s:'Con una tasa de 5 % por periodo y un plazo de 3 periodos: lleve $800 de hoy hacia el futuro y traiga a hoy $1.000 que vencen al final del plazo.',F:[['i','Tasa por periodo (%)',5],['n','Periodos',3],['A','Cantidad de hoy ($)',800],['B','Cantidad futura ($)',1000]],fn:function(v){var q=P([1+v.i/100,v.n]);return row('Hacia adelante: A(1 + i)^n =','$'+f(v.A*q))+row('Hacia atrás: B/(1 + i)^n =','$'+f(v.B/q))}};
+    EX.vf1={t:'Ejercicio resuelto 1: valor futuro',s:'Se depositan $2.000 al 3 % efectivo mensual durante 6 meses. ¿Cuál es el monto?',F:[['x','Depósito ($)',2000],['i','Tasa mensual (%)',3],['n','Meses',6]],fn:function(v){var M=v.x*P([1+v.i/100,v.n]);return row('VF = VP(1 + i)^n =','$'+f(M))+row('Intereses =','$'+f(M-v.x))}};
+    EX.vp2={t:'Ejercicio resuelto 2: valor presente',s:'¿Cuánto se debe invertir hoy para obtener $5.000 dentro de 10 meses al 2 % mensual?',F:[['x','Monto deseado ($)',5000],['i','Tasa mensual (%)',2],['n','Meses',10]],fn:function(v){return row('VP = VF/(1 + i)^n =','$'+f(v.x/P([1+v.i/100,v.n])))}};
+    EX.valor.t='Ejercicio resuelto 3: ecuación de valor';
+    EX.digna.s='Digna Abreu recibió $78.000 prestados al 24 % anual convertible mensual y se comprometió a liquidarlos con 3 pagos: $18.000 a 1,5 meses, $30.000 a 4 meses y un último pago a 8 meses. Determine el tercer pago y el interés total. Fecha focal: mes 8.';
+    EX.digna4=Object.assign({},EX.digna,{t:'Digna Abreu con la fecha focal a los 4 meses',s:'Resuelva nuevamente el ejercicio anterior cambiando la fecha focal: $78.000 al 24 % convertible mensual, pagos de $18.000 a 1,5 meses, $30.000 a 4 meses y X a 8 meses. Fecha focal: mes 4.',F:[['P','Préstamo ($)',78000],['j','Tasa anual (%)',24],['A','Pago 1 ($)',18000],['t1','Mes pago 1',1.5],['B','Pago 2 ($)',30000],['t2','Mes pago 2',4],['T','Mes pago final',8],['F','Mes fecha focal',4]]});
+    EX.diario.t='Deuda con capitalización diaria';EX.diario.s='Un señor debe saldar una deuda con dos pagos: $30.000 el 12 de junio y $45.000 el 10 de diciembre. Si el primer pago no se hizo, ¿qué cantidad debería pagar el 5 de noviembre para liquidar la deuda, con 54 % anual capitalizable diariamente? (del 12 de junio al 5 de noviembre hay 146 días y del 5 de noviembre al 10 de diciembre, 35 días)';
+    EX.scvc={t:'Interés simple y compuesto',s:'Con el mismo capital y la misma tasa anual, el régimen cambia el monto: capital de $1.000, tasa de 10 % anual y plazo de 3 años.',F:[['C','Capital ($)',1000],['i','Tasa anual (%)',10],['n','Años',3]],fn:function(v){var i=v.i/100;return row('Simple: M = C(1 + i·n) =','$'+f(v.C*(1+i*v.n)))+row('Compuesto: M = C(1 + i)^n =','$'+f(v.C*P([1+i,v.n])))+row('Diferencia =','$'+f(v.C*P([1+i,v.n])-v.C*(1+i*v.n)))}};
+    var compBase=EX.comp.fn;EX.comp.t='Representación del interés compuesto';EX.comp.fn=function(v){var ip=v.j/100/v.p,np=Math.round(v.p*v.n),c=v.C,h='<table style="width:100%;border-collapse:collapse;margin-top:8px"><tr><td>Periodo</td><td>Capital inicial</td><td>Interés</td><td>Capital final</td></tr>';for(var k=1;k<=Math.min(np,24);k++){var it=c*ip;h+='<tr><td>'+k+'</td><td>'+f(c)+'</td><td>'+f(it)+'</td><td>'+f(c+it)+'</td></tr>';c+=it}return compBase(v)+'<div><b style="color:inherit;font-family:inherit">Forma manual de capitalización:</b></div>'+h+'</table>'};
+    EX.grad.fn=function(v){var q=1+v.i/100,k,vp=0,vf=0,h='<table style="width:100%;border-collapse:collapse;margin-top:8px"><tr><td>Año</td><td>Pago</td><td>Factor VP</td><td>Valor presente</td><td>Factor VF</td><td>Valor futuro</td></tr>';for(k=1;k<=Math.min(v.n,30);k++){var a=v.A+(k-1)*v.G,fa=1/P([q,k]),fv=P([q,v.n-k]);vp+=a*fa;vf+=a*fv;h+='<tr><td>'+k+'</td><td>'+f(a)+'</td><td>'+fa.toFixed(4)+'</td><td>'+f(a*fa)+'</td><td>'+fv.toFixed(4)+'</td><td>'+f(a*fv)+'</td></tr>'}h+='<tr><td>Total</td><td></td><td></td><td>'+f(vp)+'</td><td></td><td>'+f(vf)+'</td></tr>';return row('Último pago =','$'+f(v.A+(v.n-1)*v.G))+row('VP = Σ [A₁ + (t−1)G]/(1 + i)^t =','$'+f(vp))+row('VF al año '+v.n+' =','$'+f(vf))+h+'</table>'};
+    FM.practica=FM.simpleM;FM.racional='VP = F/(1 + i·n); D = F − VP';FM.ayres='Valor al vencimiento = C(1 + i·n); Σ obligaciones en FF = Σ pagos en FF';FM.c7=FM.c10=FM.tiempoC;FM.c12=FM.tasaC;FM.c8='i = p[(M/C)^(1/np) − 1]';FM.comparar='C(1 + i₁/p₁)^p₁ = C(1 + i₂/12)^12 (se iguala a una tasa capitalizable por mes)';FM.mover='Adelante: ×(1 + i)^n · Atrás: ÷(1 + i)^n';FM.vf1='VF = VP(1 + i)^n';FM.vp2='VP = VF/(1 + i)^n';FM.digna4=FM.digna;FM.scvc='Simple: M = C(1 + i·n) · Compuesto: M = C(1 + i)^n';
+
+    /* ---- Gráfico de cada ejercicio ---- */
+    var G={};
+    G.simpleM=G.practica=function(v){var I=v.C*v.i/100*v.m/12;return cm({C:v.C,M:v.C+I},v.m,'meses')};
+    G.simple=function(v){var d=v.y*360+v.m*30+v.d,I=v.C*v.i/100*d/360;return cm({C:v.C,M:v.C+I},d,'días')};
+    G.tasa=function(v){return cm({C:v.C,M:v.C+v.I},v.y*12+v.m,'meses')};
+    G.tiempo=function(v){var n=v.I/(v.C*v.i/100);return cm({C:v.C,M:v.C+v.I},n,'años')};
+    G.capital=function(v){var C=v.I/(v.i/100*v.m/12);return cm({C:C,M:C+v.I},v.m,'meses')};
+    G.deposito=function(v){var T=Math.max(v.da,v.db,v.dr);return TL({T:T,u:'días',us:'d',ff:T,arcs:1,fl:[{t:T-v.da,a:v.a,up:1,l:'Dep.'},{t:T-v.db,a:v.b,up:1,l:'Dep.'},{t:T-v.dr,a:v.r,up:0,l:'Retiro'}],tl:function(t){return t===0?'15 dic':t===T?'9 may':t}})};
+    G.ayres=function(v){var a=v.o*(1+v.r/100*v.ya),g=function(M,t){return M*(1+v.i/100*(v.k-t)/12)},X=g(a,v.ta)+g(v.b,v.tb)-g(v.h,0);return TL({T:v.k,u:'meses',us:'m',ff:v.k,arcs:1,fl:[{t:v.ta,a:a,up:1},{t:v.tb,a:v.b,up:1},{t:0,a:v.h,up:0},{t:v.k,a:X,up:0,l:'X'}]})};
+    G.vps=function(v){var C=v.M/(1+v.i/100*v.m/12);return TL({T:v.m,u:'meses',us:'m',ff:0,arcs:1,fl:[{t:v.m,a:v.M,up:1,l:'F'},{t:0,a:C,up:0,l:'VP'}]})};
+    G.racional=function(v){var C=v.M/(1+v.i/100*v.n);return TL({T:v.n,u:'años',us:'a',ff:0,arcs:1,fl:[{t:v.n,a:v.M,up:1,l:'F'},{t:0,a:C,up:0,l:'VP'}]})};
+    G.anticipado=function(v){var D=v.F*v.d/100*v.m/12;return TL({T:v.m,u:'meses',fl:[{t:0,a:v.F-D,up:1,l:'Recibe P'},{t:v.m,a:v.F,up:0,l:'Paga F'}]})};
+    G.montos=function(v){var g=function(M,d){return M/(1+v.i/100*d/360)};return TL({T:v.dc,u:'días',us:'d',ff:0,arcs:1,fl:[{t:v.da,a:v.a,up:1},{t:v.db,a:v.b,up:1},{t:v.dc,a:v.c,up:1},{t:0,a:g(v.a,v.da)+g(v.b,v.db)+g(v.c,v.dc),up:0,l:'C'}],tl:function(t){return t===0?'15 feb':t}})};
+    G.amsimple=function(v){var c=(v.C+v.C*v.i/100*v.m/12)/v.m;return TL({T:v.m,u:'meses',every:1,fl:[{t:0,a:v.C,up:1,l:'C'}].concat(serie(v.m,1,c,{l:'Cuota'}))})};
+    G.scvc=function(v){var lb=[],a=[],b=[],i=v.i/100;for(var k=0;k<=Math.min(Math.round(v.n),30);k++){lb.push('Año '+k);a.push(v.C*(1+i*k));b.push(v.C*P([1+i,k]))}return BARS({labels:lb,series:[{n:'Simple',v:a,c:C2},{n:'Compuesto',v:b,c:C1}]})};
+    var gComp=function(v){var ip=v.j/100/v.p,np=Math.min(Math.round(v.p*v.n),36),lb=[],a=[];for(var k=0;k<=np;k++){lb.push(k);a.push(v.C*P([1+ip,k]))}return BARS({labels:lb,series:[{n:'Monto',v:a,c:C1}],xl:'Periodo de capitalización',vals:np<=12})};
+    G.comp=G.comp2=G.comp6=G.comp9=gComp;
+    G.compc=G.compc5=function(v){var np=v.p*v.m/12,C=v.M/P([1+v.j/100/v.p,np]);return TL({T:np,u:'periodos',us:'per.',ff:0,arcs:1,fl:[{t:np,a:v.M,up:1,l:'M'},{t:0,a:C,up:0,l:'C'}]})};
+    G.c7=G.c10=function(v){var np=ln(v.M/v.C)/ln(1+v.j/100/v.p);return TL({T:np,u:'periodos',fl:[{t:0,a:v.C,up:1,l:'C'},{t:np,a:v.M,up:0,l:'M'}]})};
+    G.c12=function(v){return TL({T:v.p*v.m/12,u:'quincenas',fl:[{t:0,a:v.C,up:1,l:'Precio'},{t:v.p*v.m/12,a:v.M,up:0,l:'Pago'}]})};
+    G.c8=function(v){return TL({T:v.p*v.y,u:'quincenas',fl:[{t:0,txt:'C',up:1},{t:v.p*v.y,txt:'M = '+f(1+v.g/100)+' C',up:0}]})};
+    G.contado=function(v){var vp=v.B/P([1+v.j/100/v.p,v.p*v.m/12]);return TL({T:v.m,u:'meses',us:'m',ff:0,arcs:1,fl:[{t:0,a:v.A+vp,up:1,l:'Contado',noarc:1},{t:0,a:v.A,up:0,l:'Anticipo'},{t:v.m,a:v.B,up:0}]})};
+    G.c13=function(v){var n=ln(v.M/v.C)/ln(1+v.j/100/v.p);return TL({T:n,u:'días',fl:[{t:0,a:v.C,up:1,l:'Crédito'},{t:n,a:v.M,up:0,l:'Pago'}],tl:function(t){return t===0?'5 jun':Math.round(t)}})};
+    G.c14=function(v){var g=function(A,m){return A/P([1+v.j/100/v.p,v.p*m/12])},pr=(g(v.a,v.m1)+g(v.b,v.m2))/(1-v.u/100);return TL({T:v.m2,u:'meses',us:'m',ff:0,arcs:1,fl:[{t:0,a:pr,up:1,l:'Precio',noarc:1},{t:0,a:pr*v.u/100,up:0,l:'Anticipo'},{t:v.m1,a:v.a,up:0},{t:v.m2,a:v.b,up:0}]})};
+    G.c15=function(v){var S=v.c*(1-v.u/100),np=ln(v.M/S)/ln(1+v.j/100/v.p);return TL({T:np,u:'semanas',fl:[{t:0,a:S,up:1,l:'Saldo'},{t:np,a:v.M,up:0,l:'Pago'}]})};
+    G.equiv=function(v){var ie=P([1+v.j/100/v.p1,v.p1])-1,j2=v.p2*(P([1+ie,1/v.p2])-1);return BARS({pct:1,labels:['Tasa dada (p = '+v.p1+')','Tasa equivalente (p = '+v.p2+')'],series:[{n:'Tasa nominal',v:[v.j/100,j2],c:C2},{n:'Efectiva anual',v:[ie,ie],c:C1}]})};
+    G.comparar=function(v){var e=function(j,p){return P([1+j/100/p,p])-1},m=function(ie){return 12*(P([1+ie,1/12])-1)},E=[e(v.a,v.pa),e(v.b,v.pb),e(v.c,v.pc)];return BARS({pct:1,labels:['Opción a','Opción b','Opción c'],series:[{n:'Nominal anunciada',v:[v.a/100,v.b/100,v.c/100],c:C2},{n:'Equivalente capitalizable por mes',v:E.map(m),c:C3},{n:'Efectiva anual',v:E,c:C1}]})};
+    G.mover=function(v){var q=P([1+v.i/100,v.n]);return TL({T:v.n,u:'periodos',us:'per.',ff:v.n,arcs:1,every:1,fl:[{t:0,a:v.A,up:1,l:'Hoy'},{t:v.n,a:v.A*q,up:0,l:'VF'}]})+TL({T:v.n,u:'periodos',us:'per.',ff:0,arcs:1,every:1,fl:[{t:v.n,a:v.B,up:1,l:'Futuro'},{t:0,a:v.B/q,up:0,l:'VP'}]})};
+    G.vf1=function(v){return TL({T:v.n,u:'meses',every:1,us:'m',ff:v.n,arcs:1,fl:[{t:0,a:v.x,up:1,l:'VP'},{t:v.n,a:v.x*P([1+v.i/100,v.n]),up:0,l:'VF'}]})};
+    G.vp2=function(v){return TL({T:v.n,u:'meses',every:v.n>12?Math.ceil(v.n/12):1,us:'m',ff:0,arcs:1,fl:[{t:v.n,a:v.x,up:1,l:'VF'},{t:0,a:v.x/P([1+v.i/100,v.n]),up:0,l:'VP'}]})};
+    var gValor=function(v){var q=1+v.i/100,X=v.a*P([q,v.k])+v.b*P([q,v.k-v.t])-v.h*P([q,v.k]);return TL({T:v.k,u:'meses',us:'m',every:1,ff:v.k,arcs:1,fl:[{t:0,a:v.a,up:1,l:'Deuda'},{t:v.t,a:v.b,up:1,l:'Deuda'},{t:0,a:v.h,up:0,l:'Pago'},{t:v.k,a:X,up:0,l:'X'}]})};
+    G.valor=G.t5=gValor;
+    G.digna=G.digna4=function(v){var q=1+v.j/100/12,X=(v.P*P([q,v.F])-v.A*P([q,v.F-v.t1])-v.B*P([q,v.F-v.t2]))/P([q,v.F-v.T]);return TL({T:Math.max(v.T,v.F),u:'meses',us:'m',ff:v.F,arcs:1,fl:[{t:0,a:v.P,up:1},{t:v.t1,a:v.A,up:0},{t:v.t2,a:v.B,up:0},{t:v.T,a:X,up:0,l:'X'}]})};
+    G.diario=function(v){var q=1+v.j/100/v.p,X=v.A*P([q,v.n1])+v.B*P([q,-v.n2]);return TL({T:v.n1+v.n2,u:'días',us:'d',ff:v.n1,arcs:1,fl:[{t:0,a:v.A,up:1},{t:v.n1+v.n2,a:v.B,up:1},{t:v.n1,a:X,up:0,l:'X'}],tl:function(t){return t===0?'12/6':t===v.n1?'5/11':t===v.n1+v.n2?'10/12':t}})};
+    G.t1=function(v){var q=1+v.j/100,R=(v.C*P([q,24])+v.d*P([q,6])-v.B)/(P([q,20])+P([q,12]));return TL({T:12,u:'meses',us:'m',ff:12,arcs:1,fl:[{t:0,a:v.C,up:1,l:'Dep.'},{t:2,a:R,up:0,l:'R'},{t:6,a:R,up:0,l:'R'},{t:9,a:v.d,up:1,l:'Dep.'},{t:12,a:v.B,up:0,l:'Saldo'}]})};
+    G.t2=function(v){var w=function(m){return P([1+v.j/100/v.p,-v.p*m/12])},x=v.D*(w(v.m1)+w(v.m2))/(1+v.k2*w(6)+v.k3*w(12)+v.k4*w(18));return TL({T:18,u:'meses',us:'m',ff:0,arcs:1,fl:[{t:v.m1,a:v.D,up:1},{t:v.m2,a:v.D,up:1},{t:0,a:x,up:0,l:'x',noarc:1},{t:6,a:v.k2*x,up:0,l:v.k2+'x'},{t:12,a:v.k3*x,up:0,l:v.k3+'x'},{t:18,a:v.k4*x,up:0,l:v.k4+'x'}]})};
+    G.t3=function(v){return TL({T:v.n,u:'meses',every:1,fl:[{t:0,a:v.C,up:1,l:'VP'},{t:v.n,a:v.C*P([1+v.i/100,v.n]),up:0,l:'VF'}]})};
+    G.t4=function(v){return TL({T:v.n,u:'meses',us:'m',every:v.n>12?Math.ceil(v.n/12):1,ff:0,arcs:1,fl:[{t:v.n,a:v.M,up:1,l:'Obligación'},{t:0,a:v.M/P([1+v.i/100,v.n]),up:0,l:'VP'}]})};
+    G.t6=function(v){var q=P([1+v.i/100,v.n]);return BARS({labels:['Suma directa (incorrecta)','Todo llevado a hoy','Todo llevado al periodo '+v.n],series:[{n:'Valor',v:[v.A+v.B,v.A+v.B/q,v.A*q+v.B],c:C1}]})};
+    G.t7=function(v){var b=v.B/P([1+v.i/100,v.m]);return TL({T:v.m,u:'meses',us:'m',ff:0,arcs:1,fl:[{t:0,a:v.A,up:1,l:'A'},{t:v.m,a:v.B,up:1,l:'B'},{t:0,a:b,up:0,l:'B hoy'}]})};
+    G.t8=function(v){return TL({T:v.n,u:'meses',every:1,fl:[{t:0,a:v.C,up:1,l:'Inversión'},{t:v.n,a:v.M,up:0,l:'Monto'}]})};
+    G.t9=function(v){var q=1+v.i/100;return TL({T:Math.max(v.k,v.tc),u:'meses',us:'m',ff:v.k,arcs:1,every:1,fl:[{t:v.ta,a:v.a,up:0},{t:v.tb,a:v.b,up:0},{t:v.tc,a:v.c,up:0}]})};
+    var gAnual=function(v){var i=v.j/100/v.p,n=Math.round(v.p*v.y),u=P([1+i,n]),a=v.k==1?1+i:1;return TL({T:n,u:'periodos',every:n<=12?1:n<=36?6:12,fl:[{t:0,txt:'C = '+fm(v.R*(1-1/u)/i*a),up:1},{t:n,txt:'M = '+fm(v.R*(u-1)/i*a),up:1}].concat(serie(n,v.k==1?0:1,v.R))})};
+    ['anual','vencida','anticipada','cierta','inmediata','simpleA'].forEach(function(k){G[k]=gAnual});
+    G.eventual=function(v){var i=v.j/100/v.p,x=1-v.C*i/v.R;if(x<=0)return '';var n=Math.ceil(-ln(x)/ln(1+i));return TL({T:n,u:'retiros',every:n<=12?1:n<=36?6:12,fl:[{t:0,a:v.C,up:1,l:'C'}].concat(serie(n,1,v.R))})};
+    G.diferida=function(v){var T=v.d+v.n;return TL({T:T,u:'meses',every:T<=16?1:3,fl:[{t:0,txt:'Hoy (gracia: '+v.d+')',up:1}].concat(serie(v.n,v.d+1,v.R))})};
+    G.general=function(v){var n=Math.round(v.pp*v.y);return TL({T:n,u:'meses',every:n<=12?1:6,fl:serie(n,1,v.R)})};
+    G.reqv=function(v){var n1=Math.round(v.pp1*v.y),n2=Math.round(v.pp2*v.y),e=function(pp){return P([1+v.j/100/v.pc,v.pc/pp])-1},i1=e(v.pp1),i2=e(v.pp2),M=v.R1*(P([1+i1,n1])-1)/i1,R2=M*i2/(P([1+i2,n2])-1);
+     return TL({T:n1,u:'trimestres',every:n1<=12?1:4,fl:serie(n1,1,v.R1,{l:'Original'}).concat([{t:n1,txt:'M = '+fm(M),up:1}])})+TL({T:n2,u:'meses',every:n2<=12?1:6,fl:serie(n2,1,R2,{l:'Equivalente'}).concat([{t:n2,txt:'M = '+fm(M),up:1}])})};
+    G.perpetua=function(v){return TL({T:12,u:'…  ∞',every:1,fl:[{t:0,a:v.R/(v.j/100/v.p),up:1,l:'C'}].concat(serie(12,1,v.R))})};
+    G.ahorro=function(v){var i=v.j/100/v.p,n=Math.round(v.p*v.y),R=v.M*i/(P([1+i,n])-1);return TL({T:n,u:'meses',every:n<=12?1:6,fl:serie(n,1,R,{l:'Depósito'}).concat([{t:n,a:v.M,up:1,l:'Meta'}])})};
+    G.multiple=function(v){var i=v.j/100/12,a=v.R*(1-P([1+i,-v.n]))/i,b=v.B*P([1+i,-v.m]);return TL({T:Math.max(v.m,v.n),u:'meses',every:3,fl:[{t:0,a:v.A+a+b,up:1,l:'Contado'},{t:0,a:v.A,up:0,l:'Anticipo'}].concat(serie(v.n,1,v.R,{l:'Cuota'})).concat([{t:v.m,a:v.B,up:0,l:'Final'}])})};
+    G.resumen=function(v){var i=v.j/100/v.p,n=Math.round(v.p*v.y),R=v.C*i/(1-P([1+i,-n]));return TL({T:n,u:'meses',every:n<=12?1:6,fl:[{t:0,a:v.C,up:1,l:'Crédito'}].concat(serie(n,1,R,{l:'Cuota'}))})};
+    G.grad=function(v){var q=1+v.i/100,lb=[],a=[],b=[];for(var k=1;k<=Math.min(v.n,30);k++){var x=v.A+(k-1)*v.G;lb.push('Año '+k);a.push(x);b.push(x/P([q,k]))}return BARS({labels:lb,series:[{n:'Pago Aₜ',v:a,c:C2},{n:'Valor presente',v:b,c:C1}]})};
+    G.gradg=function(v){var g=v.g/100,q=1+v.i/100,lb=[],a=[],b=[];for(var k=1;k<=Math.min(v.n,30);k++){var x=v.A*P([1+g,k-1]);lb.push('Año '+k);a.push(x);b.push(x/P([q,k]))}return BARS({labels:lb,series:[{n:'Pago Aₜ',v:a,c:C2},{n:'Valor presente',v:b,c:C1}]})};
+    G.amort=function(v){var i=v.j/100/v.p,n=Math.round(v.p*v.y),R=v.C*i/(1-P([1+i,-n])),s=v.C,lb=[],a=[],b=[];for(var k=1;k<=Math.min(n,36);k++){var it=s*i;s-=R-it;lb.push(k);a.push(it);b.push(R-it)}return BARS({labels:lb,series:[{n:'Interés',v:a,c:C2},{n:'Abono a capital',v:b,c:C1}],xl:'Cuota',vals:false})};
+    G.tir=function(v){return BARS({labels:['Año 0','Año 1','Año 2','Año 3','Año 4','Año 5'],series:[{n:'Flujo',v:[-v.I,v.a,v.b,v.c,v.d,v.e],c:C1,cn:CR}]})};
+
+    /* Cuadros dentro del enunciado: cada dato que aparece en el texto se reemplaza por un cuadro editable con su valor predeterminado.
+       Los datos que no aparecen en el texto (p. ej. capitalizaciones por año) quedan en los cuadros de abajo. */
+    var esNum=function(n,sep){var s=String(n).split('.'),e=s[0],d=s[1];if(sep)e=e.replace(/\B(?=(\d{3})+(?!\d))/g,'.');return e+(d?','+d:'')};
+    var rx=function(t){return t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')};
+    var UNI='(?:meses|mes|años|año|días|día|semanas|quincenas|periodos|cuotas|pagos|abonos|mensualidades)';
+    var inl=function(s,F){
+     var used={},ph=[],txt=s;
+     F.forEach(function(x){
+      if(x[3]||/por año|Capitaliza|×|Tipo/.test(x[1]))return;
+      var alts=[esNum(x[2],1),esNum(x[2],0)].filter(function(a,k,A){return A.indexOf(a)==k}).map(rx).join('|');
+      var core='(?<![\\d.,])('+alts+')(?![\\d]|[.,]\\d)',re;
+      if(/\(\$\)|Monto|Pago|Abono|Deuda|Renta|Cuota|Retiro|Depósito|Capital|Préstamo|Crédito|Inversión|Obligación|Cantidad|Oferta|Meta|Anticipo \(\$|Saldo|Partida|Precio|Flujo/.test(x[1])&&!/%/.test(x[1]))re=new RegExp('(\\$\\s?)'+core);
+      else if(/%/.test(x[1]))re=new RegExp('()'+core+'(?=\\s*%)');
+      else re=new RegExp('()'+core+'(?=\\s*(?:y\\s+\\d+(?:,\\d+)?\\s*)?'+UNI+')|(mes(?:es)?\\s+|Mes\\s+)'+core);
+      var m=txt.match(re);if(!m)return;
+      var pre=m[1]!==undefined&&m[2]!==undefined?m[1]:(m[3]||''),k=ph.length,mark=String.fromCharCode(0xE000+k);
+      ph.push(x);used[x[0]]=1;txt=txt.slice(0,m.index)+pre+mark+txt.slice(m.index+m[0].length);
+     });
+     var html=txt.replace(/[-]/g,function(c){var x=ph[c.charCodeAt(0)-0xE000];return '<input class="inl" type="number" step="any" name="'+x[0]+'" value="'+x[2]+'" aria-label="'+x[1]+'" title="'+x[1]+'" size="'+(String(x[2]).length+1)+'">'});
+     return {html:html,used:used};
+    };
+    var fit=function(el){el.style.width=(Math.max(String(el.value).length,2)+3)+'ch'};
+    var RST='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
+    var secN=0,tot=0;
+    document.querySelectorAll('[data-ex]').forEach(function(slot){
+     secN++;var exN=0;
+     slot.dataset.ex.split(',').forEach(function(id){exN++;tot++;var num=secN+1+'.'+exN;
+      var e=EX[id],box=document.createElement('div');box.className='ex';
+      var r=inl(e.s,e.F),rest=e.F.filter(function(x){return !r.used[x[0]]});
+      var h='<div class="ex-h"><span class="ex-n">'+num+'</span><h4>'+e.t+'</h4><button type="button" class="rst" title="Volver a los datos originales">'+RST+'<b>Restablecer</b></button></div><div class="st">'+r.html+'</div>'+(Object.keys(r.used).length?'<p class="hint">Cambia los valores resaltados del enunciado'+(rest.length?' o los datos de abajo':'')+'.</p>':'')+'<div class="grid">';
+      rest.forEach(function(x){h+='<label>'+x[1]+(x[3]?'<select name="'+x[0]+'">'+x[3].map(function(o,k){return '<option value="'+k+'"'+(k==x[2]?' selected':'')+'>'+o+'</option>'}).join('')+'</select>':'<input type="number" step="any" name="'+x[0]+'" value="'+x[2]+'">')+'</label>'});
+      box.innerHTML=h+'</div><div class="out" aria-live="polite"></div>'+(G[id]?'<figure class="fig"></figure>':'');
+      var out=box.querySelector('.out'),upd=function(){var v={};box.querySelectorAll('input,select').forEach(function(el){v[el.name]=parseFloat(el.value)});out.innerHTML=ST(id,e,v)+e.fn(v);var fg=box.querySelector('.fig');if(fg){try{fg.innerHTML=G[id](v)}catch(err){fg.innerHTML=''}}};
+      box.querySelectorAll('input.inl').forEach(fit);
+      box.querySelector('.rst').addEventListener('click',function(){box.querySelectorAll('input,select').forEach(function(el){el.value=el.defaultValue!==undefined&&el.tagName=='INPUT'?el.defaultValue:el.querySelector('option[selected]').value;if(el.classList.contains('inl'))fit(el)});upd()});
+      box.addEventListener('input',function(ev){if(ev.target.classList.contains('inl'))fit(ev.target);upd()});upd();slot.appendChild(box);
+     });
+    });
+    document.getElementById('nex').textContent=tot;
+
+    /* Panel lateral: se oculta y se muestra con el botón; en celular se abre encima del contenido */
+    var root=document.documentElement,tog=document.getElementById('tog'),mob=window.matchMedia('(max-width:960px)');
+    var isOpen=function(){return mob.matches?root.classList.contains('open'):!root.classList.contains('closed')};
+    var setOpen=function(o){if(mob.matches)root.classList.toggle('open',o);else root.classList.toggle('closed',!o);tog.setAttribute('aria-expanded',o)};
+    tog.addEventListener('click',function(){setOpen(!isOpen())});
+    document.getElementById('scrim').addEventListener('click',function(){setOpen(false)});
+    document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&mob.matches)setOpen(false)});
+    document.querySelectorAll('.menu a,.brand').forEach(function(a){a.addEventListener('click',function(){if(mob.matches)setOpen(false)})});
+    tog.setAttribute('aria-expanded',isOpen());
+    mob.addEventListener('change',function(){tog.setAttribute('aria-expanded',isOpen())});
+
+    /* Tema claro/oscuro */
+    var dark=function(){var t=root.getAttribute('data-theme');return t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches};
+    try{var sv=localStorage.getItem('tema');if(sv)root.setAttribute('data-theme',sv)}catch(err){}
+    document.getElementById('theme').addEventListener('click',function(){var t=dark()?'light':'dark';root.setAttribute('data-theme',t);try{localStorage.setItem('tema',t)}catch(err){}});
+
+    /* Sección activa en el menú, título en la barra superior y barra de progreso */
+    var links=[].slice.call(document.querySelectorAll('.menu a')),crumb=document.getElementById('crumb'),prog=document.getElementById('prog');
+    var targets=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
+    var spy=function(){var y=window.scrollY+120,k=-1;targets.forEach(function(t,j){if(t&&t.getBoundingClientRect().top+window.scrollY<=y)k=j});
+     if(window.innerHeight+window.scrollY>=document.body.scrollHeight-4)k=targets.length-1;
+     links.forEach(function(a,j){a.classList.toggle('on',j===k)});
+     crumb.innerHTML=k<0?'<b>Inicio</b>':'Tema '+links[k].querySelector('span').textContent+' · <b>'+links[k].lastChild.textContent+'</b>';
+     var h=document.documentElement.scrollHeight-window.innerHeight;prog.style.width=(h>0?window.scrollY/h*100:0)+'%'};
+    window.addEventListener('scroll',spy,{passive:true});spy();
+
+    /* Parallax: escala 0.7→1.2, opacidad 0→1 en 600px, ease power2.out, y 20 % más lento que el scroll */
+    var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(!window.gsap)return;
+    gsap.registerPlugin(ScrollTrigger);
+    document.querySelectorAll('.pimg').forEach(function(img){
+     if(reduce){gsap.set(img,{scale:1,opacity:1});return}
+     gsap.set(img,{scale:.7,opacity:0,y:0});
+     var tl=gsap.timeline({scrollTrigger:{trigger:img,start:'top bottom',end:'+=600',scrub:true}});
+     tl.to(img,{scale:1.2,opacity:1,ease:'power2.out',duration:1},0).to(img,{y:120,ease:'none',duration:1},0);
+    });
+    })();
+</script>
+</body>
+</html>
